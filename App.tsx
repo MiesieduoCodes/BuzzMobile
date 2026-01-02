@@ -12,6 +12,7 @@ import AddFriendsScreen from './screens/AddFriendsScreen';
 import ChatScreen from './screens/ChatScreen';
 import CallScreen from './screens/CallScreen';
 import HiveScreen from './screens/HiveScreen';
+import { ThemeProvider } from './contexts/ThemeContext';
 import { StackParamList } from './types/navigation';
 
 const Stack = createStackNavigator<StackParamList>();
@@ -45,7 +46,9 @@ export default function App() {
 
   return (
     <NavigationContainer>
-      <AppNavigator />
+      <ThemeProvider>
+        <AppNavigator />
+      </ThemeProvider>
     </NavigationContainer>
   );
 }

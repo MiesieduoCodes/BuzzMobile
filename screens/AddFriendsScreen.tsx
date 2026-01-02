@@ -4,6 +4,7 @@ import { useNavigation, NavigationProp } from '@react-navigation/native';
 import { StackParamList } from '../types/navigation';
 import { useFonts } from 'expo-font';
 import { Quicksand_400Regular, Quicksand_600SemiBold, Quicksand_700Bold } from '@expo-google-fonts/quicksand';
+import { useTheme } from '../contexts/ThemeContext';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 interface User {
@@ -18,6 +19,7 @@ interface User {
 
 const AddFriendsScreen = () => {
   const navigation = useNavigation<NavigationProp<StackParamList>>();
+  const { colors } = useTheme();
   const [fontsLoaded] = useFonts({
     Quicksand_400Regular,
     Quicksand_600SemiBold,
@@ -108,20 +110,20 @@ const AddFriendsScreen = () => {
 
   const renderUserItem = ({ item }: { item: User }) => (
     <TouchableOpacity 
-      style={styles.userItem}
+      style={[styles.userItem, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}
       onPress={() => handleUserPress(item)}
     >
       <Image source={{ uri: item.avatar }} style={styles.avatar} />
       <View style={styles.userInfo}>
-        <Text style={styles.displayName}>{item.displayName}</Text>
-        <Text style={styles.username}>@{item.username}</Text>
-        <Text style={styles.bio} numberOfLines={2}>{item.bio}</Text>
+        <Text style={[styles.displayName, { color: colors.text }]}>{item.displayName}</Text>
+        <Text style={[styles.username, { color: colors.textSecondary }]}>@{item.username}</Text>
+        <Text style={[styles.bio, { color: colors.textSecondary }]} numberOfLines={2}>{item.bio}</Text>
         <View style={styles.beeLevel}>
-          <Text style={styles.beeLevelText}>Bee Level {item.beeLevel}</Text>
+          <Text style={[styles.beeLevelText, { color: colors.textSecondary }]}>Bee Level {item.beeLevel}</Text>
         </View>
       </View>
       <TouchableOpacity 
-        style={[styles.addButton, item.isAdded && styles.addButtonAdded]}
+        style={[styles.addButton, { backgroundColor: colors.primary }, item.isAdded && { backgroundColor: colors.success }]}
         onPress={() => handleAddBee(item.id)}
       >
         <Text style={[styles.addButtonText, item.isAdded && styles.addButtonTextAdded]}>
@@ -132,30 +134,30 @@ const AddFriendsScreen = () => {
   );
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       {/* Header */}
-      <View style={styles.header}>
+      <View style={[styles.header, { borderBottomColor: colors.border }]}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={30} color="#000" style={styles.backButton} />
+          <Ionicons name="arrow-back" size={30} color={colors.text} style={styles.backButton} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Add Friends</Text>
+        <Text style={[styles.headerTitle, { color: colors.text }]}>Add Friends</Text>
         <View style={styles.placeholder} />
       </View>
 
       {/* Search Section */}
-      <View style={styles.searchSection}>
-        <Text style={styles.searchTitle}>Find friends by username</Text>
-        <View style={styles.searchContainer}>
+      <View style={[styles.searchSection, { backgroundColor: colors.surface }]}>
+        <Text style={[styles.searchTitle, { color: colors.text }]}>Find friends by username</Text>
+        <View style={[styles.searchContainer, { borderColor: colors.border }]}>
           <TextInput
-            style={styles.searchInput}
+            style={[styles.searchInput, { color: colors.text, borderColor: colors.border }]}
             placeholder="Search username..."
-            placeholderTextColor="#999"
+            placeholderTextColor={colors.textSecondary}
             value={searchQuery}
             onChangeText={setSearchQuery}
             onSubmitEditing={handleSearch}
           />
           <TouchableOpacity 
-            style={[styles.searchButton, isSearching && styles.searchButtonDisabled]}
+            style={[styles.searchButton, { backgroundColor: colors.primary }, isSearching && styles.searchButtonDisabled]}
             onPress={handleSearch}
             disabled={isSearching}
           >

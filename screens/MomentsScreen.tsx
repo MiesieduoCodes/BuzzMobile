@@ -172,6 +172,26 @@ const MomentsScreen = () => {
     setNewComment('');
   };
 
+  const handleCreateMoment = () => {
+    if (!newMoment.trim()) return;
+
+    const newMomentItem: Moment = {
+      id: `m${Date.now()}`,
+      author: 'You',
+      avatar: 'https://i.pravatar.cc/150?img=currentuser',
+      content: newMoment,
+      time: 'Just now',
+      likes: 0,
+      comments: 0,
+      isLiked: false,
+      isOwn: true,
+      commentsList: [],
+    };
+
+    setMoments(prevMoments => [newMomentItem, ...prevMoments]);
+    setNewMoment('');
+  };
+
   if (!fontsLoaded) {
     return null;
   }
@@ -228,9 +248,6 @@ const MomentsScreen = () => {
       {/* Header */}
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Moments</Text>
-        <TouchableOpacity style={styles.createMomentButton}>
-          <Text style={styles.createMomentText}>Buzz</Text>
-        </TouchableOpacity>
       </View>
 
       {/* Create Moment Input */}
@@ -244,7 +261,7 @@ const MomentsScreen = () => {
           multiline
           maxLength={280}
         />
-        <TouchableOpacity style={[styles.postButton, newMoment.length > 0 && styles.postButtonActive]}>
+        <TouchableOpacity style={[styles.postButton, newMoment.length > 0 && styles.postButtonActive]} onPress={handleCreateMoment}>
           <Text style={[styles.postButtonText, newMoment.length > 0 && styles.postButtonTextActive]}>Post</Text>
         </TouchableOpacity>
       </View>
@@ -338,18 +355,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#1B1B1B',
     fontFamily: 'Quicksand_700Bold',
-  },
-  createMomentButton: {
-    backgroundColor: '#FFC044',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
-  },
-  createMomentText: {
-    color: '#fff',
-    fontSize: 14,
-    fontWeight: '600',
-    fontFamily: 'Quicksand_600SemiBold',
   },
   createMomentContainer: {
     backgroundColor: '#fff',

@@ -4,6 +4,7 @@ import { useNavigation, NavigationProp } from '@react-navigation/native';
 import { StackParamList } from '../types/navigation';
 import { useFonts } from 'expo-font';
 import { Quicksand_400Regular, Quicksand_600SemiBold, Quicksand_700Bold } from '@expo-google-fonts/quicksand';
+import { useTheme } from '../contexts/ThemeContext';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 interface Hive {
@@ -18,6 +19,7 @@ interface Hive {
 
 const HivesScreen = () => {
   const navigation = useNavigation<NavigationProp<StackParamList>>();
+  const { colors } = useTheme();
   const [fontsLoaded] = useFonts({
     Quicksand_400Regular,
     Quicksand_600SemiBold,
@@ -103,30 +105,30 @@ const HivesScreen = () => {
 
   const renderHiveItem = ({ item }: { item: Hive }) => (
     <TouchableOpacity 
-      style={styles.hiveItem}
+      style={[styles.hiveItem, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}
       onPress={() => navigation.navigate('HiveDetail', { hiveId: item.id })}
     >
       <Image source={{ uri: item.avatar }} style={styles.avatar} />
       <View style={styles.hiveInfo}>
-        <Text style={styles.hiveName}>{item.name}</Text>
-        <Text style={styles.hiveDescription} numberOfLines={2}>{item.description}</Text>
+        <Text style={[styles.hiveName, { color: colors.text }]}>{item.name}</Text>
+        <Text style={[styles.hiveDescription, { color: colors.textSecondary }]} numberOfLines={2}>{item.description}</Text>
         <View style={styles.hiveStats}>
-          <Text style={styles.memberCount}>{item.members} members</Text>
-          <View style={styles.energyBar}>
-            <View style={[styles.energyFill, { width: `${item.energy}%` }]} />
+          <Text style={[styles.memberCount, { color: colors.textSecondary }]}>{item.members} members</Text>
+          <View style={[styles.energyBar, { backgroundColor: colors.border }]}>
+            <View style={[styles.energyFill, { width: `${item.energy}%`, backgroundColor: colors.primary }]} />
           </View>
-          <Text style={styles.energyText}>{item.energy}%</Text>
+          <Text style={[styles.energyText, { color: colors.textSecondary }]}>{item.energy}%</Text>
         </View>
       </View>
     </TouchableOpacity>
   );
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       {/* Header */}
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>Hives</Text>
-        <TouchableOpacity style={styles.createHiveButton} onPress={() => setShowCreateModal(true)}>
+      <View style={[styles.header, { borderBottomColor: colors.border , backgroundColor: colors.surface}]}>
+        <Text style={[styles.headerTitle, { color: colors.text }]}>Hives</Text>
+        <TouchableOpacity style={[styles.createHiveButton, { backgroundColor: colors.primary }]} onPress={() => setShowCreateModal(true)}>
           <Text style={styles.createHiveText}>Create</Text>
         </TouchableOpacity>
       </View>
@@ -147,23 +149,24 @@ const HivesScreen = () => {
         presentationStyle="pageSheet"
         onRequestClose={() => setShowCreateModal(false)}
       >
-        <View style={styles.modalContainer}>
-          <View style={styles.modalHeader}>
+        <View style={[styles.modalContainer, { backgroundColor: colors.background }]}>
+          <View style={[styles.modalHeader, { borderBottomColor: colors.border }]}>
             <TouchableOpacity onPress={() => setShowCreateModal(false)}>
-              <Text style={styles.modalCancel}>Cancel</Text>
+              <Text style={[styles.modalCancel, { color: colors.primary }]}>Cancel</Text>
             </TouchableOpacity>
-            <Text style={styles.modalTitle}>Create New Hive</Text>
+            <Text style={[styles.modalTitle, { color: colors.text }]}>Create New Hive</Text>
             <TouchableOpacity onPress={handleCreateHive}>
-              <Text style={styles.modalCreate}>Create</Text>
+              <Text style={[styles.modalCreate, { color: colors.primary }]}>Create</Text>
             </TouchableOpacity>
           </View>
 
           <ScrollView style={styles.modalContent}>
             <View style={styles.inputSection}>
-              <Text style={styles.inputLabel}>🐝 Hive Name</Text>
+              <Text style={[styles.inputLabel, { color: colors.text }]}>🐝 Hive Name</Text>
               <TextInput
-                style={styles.modalTextInput}
+                style={[styles.modalTextInput, { color: colors.text, borderColor: colors.border, backgroundColor: colors.surface }]}
                 placeholder="Enter your hive name..."
+                placeholderTextColor={colors.textSecondary}
                 value={newHiveName}
                 onChangeText={setNewHiveName}
                 maxLength={50}
@@ -233,10 +236,16 @@ const styles = StyleSheet.create({
     fontFamily: 'Quicksand_700Bold',
   },
   createHiveButton: {
-    backgroundColor: '#FFC044',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
+      backgroundColor: '#FFB800',
+      paddingHorizontal: 20,
+      paddingVertical: 10,
+      borderRadius: 24,
+      shadowColor: '#FFB800',
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.3,
+      shadowRadius: 8,
+      elevation: 6,
+      fontWeight: "900",
   },
   createHiveText: {
     color: '#fff',

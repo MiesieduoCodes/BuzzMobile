@@ -4,6 +4,7 @@ import { useNavigation, NavigationProp } from '@react-navigation/native';
 import { StackParamList } from '../types/navigation';
 import { useFonts } from 'expo-font';
 import { Quicksand_400Regular, Quicksand_600SemiBold, Quicksand_700Bold } from '@expo-google-fonts/quicksand';
+import { useTheme } from '../contexts/ThemeContext';
 
 interface Chat {
   id: string;
@@ -16,6 +17,7 @@ interface Chat {
 
 const ChatsScreen = () => {
   const navigation = useNavigation<NavigationProp<StackParamList>>();
+  const { colors } = useTheme();
   const [fontsLoaded] = useFonts({
     Quicksand_400Regular,
     Quicksand_600SemiBold,
@@ -74,19 +76,19 @@ const ChatsScreen = () => {
 
   const renderChatItem = ({ item }: { item: Chat }) => (
     <TouchableOpacity 
-      style={styles.chatItem}
+      style={[styles.chatItem, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}
       onPress={() => navigation.navigate('Chat', { userId: item.id })}
     >
       <Image source={{ uri: item.avatar }} style={styles.avatar} />
       <View style={styles.chatInfo}>
         <View style={styles.chatHeader}>
-          <Text style={styles.chatName}>{item.name}</Text>
-          <Text style={styles.chatTime}>{item.time}</Text>
+          <Text style={[styles.chatName, { color: colors.text }]}>{item.name}</Text>
+          <Text style={[styles.chatTime, { color: colors.textSecondary }]}>{item.time}</Text>
         </View>
-        <Text style={styles.lastMessage} numberOfLines={1}>{item.lastMessage}</Text>
+        <Text style={[styles.lastMessage, { color: colors.textSecondary }]} numberOfLines={1}>{item.lastMessage}</Text>
       </View>
       {item.unread > 0 && (
-        <View style={styles.unreadBadge}>
+        <View style={[styles.unreadBadge, { backgroundColor: colors.primary }]}>
           <Text style={styles.unreadCount}>{item.unread}</Text>
         </View>
       )}
@@ -99,21 +101,21 @@ const ChatsScreen = () => {
   );
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       {/* Header */}
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>Chats</Text>
-        <TouchableOpacity style={styles.newChatButton} onPress={() => navigation.navigate('AddFriends')}>
-          <Text style={styles.newChatText}>New</Text>
+      <View style={[styles.header, { borderBottomColor: colors.border, backgroundColor: colors.surface }]}>
+        <Text style={[styles.headerTitle, { color: colors.text }]}>Chats</Text>
+        <TouchableOpacity style={[styles.newChatButton, { backgroundColor: colors.primary }]} onPress={() => navigation.navigate('AddFriends')}>
+          <Text style={[styles.newChatText]}>New</Text>
         </TouchableOpacity>
       </View>
 
       {/* Search Bar */}
-      <View style={styles.searchContainer}>
+      <View style={[styles.searchContainer, { backgroundColor: colors.surface }]}>
         <TextInput
-          style={styles.searchInput}
+          style={[styles.searchInput, { color: colors.text, borderColor: colors.border }]}
           placeholder="Search chats..."
-          placeholderTextColor="#999"
+          placeholderTextColor={colors.textSecondary}
           value={searchQuery}
           onChangeText={setSearchQuery}
         />
@@ -154,14 +156,19 @@ const styles = StyleSheet.create({
     fontFamily: 'Quicksand_700Bold',
   },
   newChatButton: {
-    backgroundColor: '#FFC044',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
+      paddingHorizontal: 20,
+      paddingVertical: 10,
+      borderRadius: 24,
+      shadowColor: '#FFB800',
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.3,
+      shadowRadius: 8,
+      elevation: 6,
+      fontWeight: "900",
   },
   newChatText: {
     color: '#fff',
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '600',
     fontFamily: 'Quicksand_600SemiBold',
   },

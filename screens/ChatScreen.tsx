@@ -4,6 +4,7 @@ import { useNavigation, NavigationProp, useRoute, RouteProp } from '@react-navig
 import { StackParamList } from '../types/navigation';
 import { useFonts } from 'expo-font';
 import { Quicksand_400Regular, Quicksand_600SemiBold, Quicksand_700Bold } from '@expo-google-fonts/quicksand';
+import { useTheme } from '../contexts/ThemeContext';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 interface Message {
@@ -21,6 +22,7 @@ type ChatScreenRouteProp = RouteProp<StackParamList, 'Chat'>;
 const ChatScreen = () => {
   const navigation = useNavigation<NavigationProp<StackParamList>>();
   const route = useRoute<ChatScreenRouteProp>();
+  const { colors } = useTheme();
   const [fontsLoaded] = useFonts({
     Quicksand_400Regular,
     Quicksand_600SemiBold,
@@ -171,7 +173,7 @@ const ChatScreen = () => {
       {item.sender === 'other' && (
         <Image source={{ uri: item.avatar }} style={styles.messageAvatar} />
       )}
-      <View style={[styles.messageBubble, item.sender === 'me' ? styles.myBubble : styles.otherBubble]}>
+      <View style={[styles.messageBubble, item.sender === 'me' ? { backgroundColor: colors.primary } : { backgroundColor: colors.surface }, item.sender === 'me' ? styles.myBubble : styles.otherBubble]}>
         {item.isVoiceMessage ? (
           <TouchableOpacity 
             style={styles.voiceMessageContainer}
@@ -181,7 +183,7 @@ const ChatScreen = () => {
               <Ionicons 
                 name={isPlaying === item.id ? "pause" : "play"} 
                 size={20} 
-                color={item.sender === 'me' ? '#fff' : '#FFB800'} 
+                color={item.sender === 'me' ? '#fff' : colors.primary} 
               />
               <View style={styles.voiceWave}>
                 {[1, 2, 3, 4, 5].map((index) => (
@@ -195,7 +197,7 @@ const ChatScreen = () => {
                           : 6,
                         backgroundColor: item.sender === 'me' 
                           ? 'rgba(255, 255, 255, 0.7)' 
-                          : '#FFB800'
+                          : colors.primary
                       }
                     ]}
                   />
@@ -211,10 +213,10 @@ const ChatScreen = () => {
           </TouchableOpacity>
         ) : (
           <>
-            <Text style={[styles.messageText, item.sender === 'me' ? styles.myMessageText : styles.otherMessageText]}>
+            <Text style={[styles.messageText, { color: item.sender === 'me' ? '#fff' : colors.text }]}>
               {item.text}
             </Text>
-            <Text style={[styles.messageTime, item.sender === 'me' ? styles.myMessageTime : styles.otherMessageTime]}>
+            <Text style={[styles.messageTime, { color: item.sender === 'me' ? 'rgba(255,255,255,0.7)' : colors.textSecondary }]}>
               {item.time}
             </Text>
           </>
@@ -224,21 +226,21 @@ const ChatScreen = () => {
   );
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       {/* Header */}
-      <View style={styles.header}>
+      <View style={[styles.header, { borderBottomColor: colors.border, backgroundColor: colors.surface }]}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={24} color="#FFB800" />
+          <Ionicons name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
         <View style={styles.headerUserInfo}>
           <Image source={{ uri: chatUser.avatar }} style={styles.headerAvatar} />
           <View style={styles.headerText}>
-            <Text style={styles.headerName}>{chatUser.name}</Text>
-            <Text style={styles.headerStatus}>{chatUser.status}</Text>
+            <Text style={[styles.headerName, { color: colors.text }]}>{chatUser.name}</Text>
+            <Text style={[styles.headerStatus, { color: colors.textSecondary }]}>{chatUser.status}</Text>
           </View>
         </View>
         <TouchableOpacity style={styles.headerButton} onPress={() => navigation.navigate('Call', { userId: chatUser.id })}>
-          <Ionicons name="call" size={24} color="#FFB800" />
+          <Ionicons name="call" size={24} color={colors.primary} />
         </TouchableOpacity>
       </View>
 
@@ -265,25 +267,26 @@ const ChatScreen = () => {
         keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
         style={styles.keyboardAvoidingView}
       >
-        <View style={styles.inputContainer}>
+        <View style={[styles.inputContainer, { borderTopColor: colors.border, backgroundColor: colors.surface }]}>
           <TouchableOpacity style={styles.attachButton}>
-            <Ionicons name="attach" size={24} color="#999" />
+            <Ionicons name="attach" size={24} color={colors.textSecondary} />
           </TouchableOpacity>
           <TextInput
-            style={styles.textInput}
+            style={[styles.textInput, { color: colors.text, borderColor: colors.border }]}
             placeholder="Type a message..."
-            placeholderTextColor="#999"
+            placeholderTextColor={colors.textSecondary}
             value={newMessage}
             onChangeText={setNewMessage}
             multiline
             maxLength={500}
           />
           <TouchableOpacity style={styles.vibeButton}>
-            <Ionicons name="happy" size={24} color="#FFB800" />
+            <Ionicons name="happy" size={24} color={colors.primary} />
           </TouchableOpacity>
           <TouchableOpacity 
             style={[
               styles.sendButton, 
+              { backgroundColor: newMessage.trim() ? colors.primary : colors.border },
               newMessage.trim() ? styles.sendButtonActive : styles.sendButtonInactive,
               isRecording && styles.recordingButton
             ]}
@@ -297,7 +300,7 @@ const ChatScreen = () => {
                   ? '#fff' 
                   : isRecording 
                     ? '#ff4444' 
-                    : '#999'
+                    : colors.textSecondary
               } 
             />
           </TouchableOpacity>
