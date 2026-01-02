@@ -1,0 +1,509 @@
+import React, { useState, useRef, useEffect } from 'react';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, Image, KeyboardAvoidingView, Platform } from 'react-native';
+import { useNavigation, NavigationProp, useRoute, RouteProp } from '@react-navigation/native';
+import { StackParamList } from '../types/navigation';
+import { useFonts } from 'expo-font';
+import { Quicksand_400Regular, Quicksand_600SemiBold, Quicksand_700Bold } from '@expo-google-fonts/quicksand';
+import Ionicons from '@expo/vector-icons/Ionicons';
+
+interface Message {
+  id: string;
+  text: string;
+  sender: 'me' | 'other';
+  time: string;
+  avatar?: string;
+  isVoiceMessage?: boolean;
+  voiceDuration?: number;
+}
+
+type ChatScreenRouteProp = RouteProp<StackParamList, 'Chat'>;
+
+const ChatScreen = () => {
+  const navigation = useNavigation<NavigationProp<StackParamList>>();
+  const route = useRoute<ChatScreenRouteProp>();
+  const [fontsLoaded] = useFonts({
+    Quicksand_400Regular,
+    Quicksand_600SemiBold,
+    Quicksand_700Bold,
+  });
+
+  // Mock chat data - in real app this would come from route params or API
+  const [chatUser] = useState({
+    id: '1',
+    name: 'Sarah Johnson',
+    avatar: 'https://i.pravatar.cc/150?img=1',
+    status: 'online',
+  });
+
+  const [messages, setMessages] = useState<Message[]>([
+    {
+      id: '1',
+      text: 'Hey! How are you doing?',
+      sender: 'other',
+      time: '2:30 PM',
+      avatar: chatUser.avatar,
+    },
+    {
+      id: '2',
+      text: 'I\'m doing great! Just finished the project. How about you?',
+      sender: 'me',
+      time: '2:32 PM',
+    },
+    {
+      id: '3',
+      text: 'That\'s awesome! Congrats on finishing! 🎉',
+      sender: 'other',
+      time: '2:33 PM',
+      avatar: chatUser.avatar,
+    },
+    {
+      id: '4',
+      text: 'Thanks! Want to celebrate with coffee sometime this week?',
+      sender: 'me',
+      time: '2:35 PM',
+    },
+    {
+      id: '5',
+      text: 'Absolutely! How about Thursday afternoon?',
+      sender: 'other',
+      time: '2:36 PM',
+      avatar: chatUser.avatar,
+    },
+    {
+      id: '6',
+      text: 'Perfect! Thursday at 3 PM works for me ☕',
+      sender: 'me',
+      time: '2:38 PM',
+    },
+  ]);
+
+  const [newMessage, setNewMessage] = useState('');
+  const [isRecording, setIsRecording] = useState(false);
+  const [isPlaying, setIsPlaying] = useState<string | null>(null);
+  const [recordingDuration, setRecordingDuration] = useState(0);
+  const flatListRef = useRef<FlatList>(null);
+
+  if (!fontsLoaded) {
+    return null;
+  }
+
+  useEffect(() => {
+    // Auto-scroll to bottom when new messages are added
+    if (messages.length > 0) {
+      setTimeout(() => {
+        flatListRef.current?.scrollToEnd({ animated: true });
+      }, 100);
+    }
+  }, [messages]);
+
+  useEffect(() => {
+    // Recording timer
+    let interval: NodeJS.Timeout;
+    if (isRecording) {
+      interval = setInterval(() => {
+        setRecordingDuration(prev => prev + 1);
+      }, 1000);
+    } else {
+      setRecordingDuration(0);
+    }
+    return () => clearInterval(interval);
+  }, [isRecording]);
+
+  const handleSendMessage = () => {
+    if (newMessage.trim()) {
+      const newMsg: Message = {
+        id: Date.now().toString(),
+        text: newMessage.trim(),
+        sender: 'me',
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      };
+      setMessages([...messages, newMsg]);
+      setNewMessage('');
+    }
+  };
+
+  const handleVoiceMessage = () => {
+    if (!isRecording) {
+      setIsRecording(true);
+      setRecordingDuration(0);
+      // Start recording logic here
+      console.log('Starting voice recording...');
+    } else {
+      setIsRecording(false);
+      // Stop recording and send voice message
+      console.log('Stopping voice recording...');
+      // Mock voice message
+      const voiceMsg: Message = {
+        id: Date.now().toString(),
+        text: 'Voice message',
+        sender: 'me',
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        isVoiceMessage: true,
+        voiceDuration: recordingDuration,
+      };
+      setMessages([...messages, voiceMsg]);
+    }
+  };
+
+  const handlePlayVoice = (messageId: string) => {
+    if (isPlaying === messageId) {
+      setIsPlaying(null); // Stop playing
+    } else {
+      setIsPlaying(messageId); // Start playing
+      // Mock playback - in real app would play actual audio
+      setTimeout(() => {
+        setIsPlaying(null);
+      }, 3000);
+    }
+  };
+
+  const formatDuration = (seconds: number) => {
+    if (seconds < 60) {
+      return `0:${seconds.toString().padStart(2, '0')}`;
+    }
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  const renderMessage = ({ item }: { item: Message }) => (
+    <View style={[styles.messageContainer, item.sender === 'me' ? styles.myMessage : styles.otherMessage]}>
+      {item.sender === 'other' && (
+        <Image source={{ uri: item.avatar }} style={styles.messageAvatar} />
+      )}
+      <View style={[styles.messageBubble, item.sender === 'me' ? styles.myBubble : styles.otherBubble]}>
+        {item.isVoiceMessage ? (
+          <TouchableOpacity 
+            style={styles.voiceMessageContainer}
+            onPress={() => handlePlayVoice(item.id)}
+          >
+            <View style={styles.voiceMessageContent}>
+              <Ionicons 
+                name={isPlaying === item.id ? "pause" : "play"} 
+                size={20} 
+                color={item.sender === 'me' ? '#fff' : '#FFB800'} 
+              />
+              <View style={styles.voiceWave}>
+                {[1, 2, 3, 4, 5].map((index) => (
+                  <View
+                    key={index}
+                    style={[
+                      styles.voiceBar,
+                      { 
+                        height: isPlaying === item.id 
+                          ? Math.random() * 12 + 4 
+                          : 6,
+                        backgroundColor: item.sender === 'me' 
+                          ? 'rgba(255, 255, 255, 0.7)' 
+                          : '#FFB800'
+                      }
+                    ]}
+                  />
+                ))}
+              </View>
+              <Text style={[
+                styles.voiceDuration,
+                item.sender === 'me' ? styles.myVoiceDuration : styles.otherVoiceDuration
+              ]}>
+                {formatDuration(item.voiceDuration || 3)}
+              </Text>
+            </View>
+          </TouchableOpacity>
+        ) : (
+          <>
+            <Text style={[styles.messageText, item.sender === 'me' ? styles.myMessageText : styles.otherMessageText]}>
+              {item.text}
+            </Text>
+            <Text style={[styles.messageTime, item.sender === 'me' ? styles.myMessageTime : styles.otherMessageTime]}>
+              {item.time}
+            </Text>
+          </>
+        )}
+      </View>
+    </View>
+  );
+
+  return (
+    <View style={styles.container}>
+      {/* Header */}
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => navigation.goBack()}>
+          <Ionicons name="arrow-back" size={24} color="#FFB800" />
+        </TouchableOpacity>
+        <View style={styles.headerUserInfo}>
+          <Image source={{ uri: chatUser.avatar }} style={styles.headerAvatar} />
+          <View style={styles.headerText}>
+            <Text style={styles.headerName}>{chatUser.name}</Text>
+            <Text style={styles.headerStatus}>{chatUser.status}</Text>
+          </View>
+        </View>
+        <TouchableOpacity style={styles.headerButton} onPress={() => navigation.navigate('Call', { userId: chatUser.id })}>
+          <Ionicons name="call" size={24} color="#FFB800" />
+        </TouchableOpacity>
+      </View>
+
+      {/* Messages */}
+      <KeyboardAvoidingView 
+        style={styles.messagesContainer}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+      >
+        <FlatList
+          ref={flatListRef}
+          data={messages}
+          renderItem={renderMessage}
+          keyExtractor={(item) => item.id}
+          style={styles.messagesList}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.messagesContent}
+        />
+      </KeyboardAvoidingView>
+
+      {/* Input Area */}
+      <KeyboardAvoidingView 
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+        style={styles.keyboardAvoidingView}
+      >
+        <View style={styles.inputContainer}>
+          <TouchableOpacity style={styles.attachButton}>
+            <Ionicons name="attach" size={24} color="#999" />
+          </TouchableOpacity>
+          <TextInput
+            style={styles.textInput}
+            placeholder="Type a message..."
+            placeholderTextColor="#999"
+            value={newMessage}
+            onChangeText={setNewMessage}
+            multiline
+            maxLength={500}
+          />
+          <TouchableOpacity style={styles.vibeButton}>
+            <Ionicons name="happy" size={24} color="#FFB800" />
+          </TouchableOpacity>
+          <TouchableOpacity 
+            style={[
+              styles.sendButton, 
+              newMessage.trim() ? styles.sendButtonActive : styles.sendButtonInactive,
+              isRecording && styles.recordingButton
+            ]}
+            onPress={newMessage.trim() ? handleSendMessage : handleVoiceMessage}
+          >
+            <Ionicons 
+              name={newMessage.trim() ? "send" : isRecording ? "stop" : "mic"} 
+              size={20} 
+              color={
+                newMessage.trim() 
+                  ? '#fff' 
+                  : isRecording 
+                    ? '#ff4444' 
+                    : '#999'
+              } 
+            />
+          </TouchableOpacity>
+        </View>
+      </KeyboardAvoidingView>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#f8f9fa',
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    backgroundColor: '#fff',
+    borderBottomWidth: 1,
+    borderBottomColor: '#e0e0e0',
+    paddingTop: 44, // Status bar height
+  },
+  headerUserInfo: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginLeft: 16,
+  },
+  headerAvatar: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+  },
+  headerText: {
+    marginLeft: 12,
+  },
+  headerName: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#1B1B1B',
+    fontFamily: 'Quicksand_600SemiBold',
+  },
+  headerStatus: {
+    fontSize: 12,
+    color: '#4CAF50',
+    fontFamily: 'Quicksand_400Regular',
+  },
+  headerButton: {
+    padding: 8,
+  },
+  messagesContainer: {
+    flex: 1,
+  },
+  messagesList: {
+    flex: 1,
+  },
+  messagesContent: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    flexGrow: 1,
+  },
+  keyboardAvoidingView: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: '#fff',
+  },
+  messageContainer: {
+    flexDirection: 'row',
+    marginVertical: 4,
+    maxWidth: '80%',
+  },
+  myMessage: {
+    alignSelf: 'flex-end',
+    flexDirection: 'row-reverse',
+  },
+  otherMessage: {
+    alignSelf: 'flex-start',
+  },
+  messageAvatar: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    marginRight: 8,
+  },
+  messageBubble: {
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 20,
+    maxWidth: '100%',
+  },
+  myBubble: {
+    backgroundColor: '#FFB800',
+    marginLeft: 8,
+  },
+  otherBubble: {
+    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: '#e0e0e0',
+  },
+  messageText: {
+    fontSize: 16,
+    lineHeight: 20,
+    fontFamily: 'Quicksand_400Regular',
+  },
+  myMessageText: {
+    color: '#fff',
+  },
+  otherMessageText: {
+    color: '#1B1B1B',
+  },
+  messageTime: {
+    fontSize: 11,
+    marginTop: 4,
+    fontFamily: 'Quicksand_400Regular',
+  },
+  myMessageTime: {
+    color: 'rgba(255, 255, 255, 0.7)',
+    textAlign: 'right',
+  },
+  otherMessageTime: {
+    color: '#999',
+  },
+  inputContainer: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    backgroundColor: '#fff',
+    borderTopWidth: 1,
+    borderTopColor: '#e0e0e0',
+  },
+  attachButton: {
+    padding: 8,
+    marginRight: 8,
+  },
+  textInput: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: '#e0e0e0',
+    borderRadius: 20,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    fontSize: 16,
+    fontFamily: 'Quicksand_400Regular',
+    maxHeight: 100,
+    backgroundColor: '#f8f9fa',
+  },
+  vibeButton: {
+    padding: 8,
+    marginHorizontal: 8,
+  },
+  sendButton: {
+    padding: 8,
+    borderRadius: 20,
+    width: 36,
+    height: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  sendButtonActive: {
+    backgroundColor: '#FFB800',
+  },
+  sendButtonInactive: {
+    backgroundColor: '#f0f0f0',
+  },
+  recordingButton: {
+    backgroundColor: '#ff4444',
+  },
+  voiceMessageContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    minWidth: 120,
+  },
+  voiceMessageContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
+  voiceWave: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginHorizontal: 12,
+    height: 16,
+  },
+  voiceBar: {
+    width: 2,
+    backgroundColor: '#FFB800',
+    borderRadius: 1,
+    marginHorizontal: 0.5,
+  },
+  voiceDuration: {
+    fontSize: 12,
+    fontFamily: 'Quicksand_600SemiBold',
+  },
+  myVoiceDuration: {
+    color: 'rgba(255, 255, 255, 0.8)',
+  },
+  otherVoiceDuration: {
+    color: '#FFB800',
+  },
+});
+
+export default ChatScreen;

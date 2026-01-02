@@ -1,0 +1,397 @@
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, Image, TextInput, Modal, ScrollView, Alert } from 'react-native';
+import { useNavigation, NavigationProp } from '@react-navigation/native';
+import { StackParamList } from '../types/navigation';
+import { useFonts } from 'expo-font';
+import { Quicksand_400Regular, Quicksand_600SemiBold, Quicksand_700Bold } from '@expo-google-fonts/quicksand';
+import Ionicons from '@expo/vector-icons/Ionicons';
+
+interface Hive {
+  id: string;
+  name: string;
+  members: number;
+  energy: number;
+  maxEnergy: number;
+  description: string;
+  avatar: string;
+}
+
+const HivesScreen = () => {
+  const navigation = useNavigation<NavigationProp<StackParamList>>();
+  const [fontsLoaded] = useFonts({
+    Quicksand_400Regular,
+    Quicksand_600SemiBold,
+    Quicksand_700Bold,
+  });
+
+  // Mock hive data
+  const [hives] = useState<Hive[]>([
+    {
+      id: '1',
+      name: 'Buzz Team',
+      members: 12,
+      energy: 75,
+      maxEnergy: 100,
+      description: 'Main development hive',
+      avatar: 'https://i.pravatar.cc/150?img=1',
+    },
+    {
+      id: '2',
+      name: 'Family Hive',
+      members: 5,
+      energy: 45,
+      maxEnergy: 100,
+      description: 'Close friends and family',
+      avatar: 'https://i.pravatar.cc/150?img=2',
+    },
+    {
+      id: '3',
+      name: 'Gaming Community',
+      members: 28,
+      energy: 89,
+      maxEnergy: 100,
+      description: 'Casual gaming discussions',
+      avatar: 'https://i.pravatar.cc/150?img=3',
+    },
+    {
+      id: '4',
+      name: 'Study Group',
+      members: 8,
+      energy: 62,
+      maxEnergy: 100,
+      description: 'Academic collaboration',
+      avatar: 'https://i.pravatar.cc/150?img=4',
+    },
+    {
+      id: '5',
+      name: 'Creative Minds',
+      members: 15,
+      energy: 34,
+      maxEnergy: 100,
+      description: 'Art and design sharing',
+      avatar: 'https://i.pravatar.cc/150?img=5',
+    },
+  ]);
+
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [newHiveName, setNewHiveName] = useState('');
+  const [newHiveDescription, setNewHiveDescription] = useState('');
+  const [newHivePrivacy, setNewHivePrivacy] = useState<'public' | 'private'>('public');
+
+  const handleCreateHive = () => {
+    if (!newHiveName.trim()) {
+      Alert.alert('Error', 'Please enter a hive name');
+      return;
+    }
+
+    console.log('Creating hive:', {
+      name: newHiveName,
+      description: newHiveDescription,
+      privacy: newHivePrivacy,
+    });
+
+    Alert.alert('Success', 'Hive created successfully!');
+    setShowCreateModal(false);
+    setNewHiveName('');
+    setNewHiveDescription('');
+    setNewHivePrivacy('public');
+  };
+
+  if (!fontsLoaded) {
+    return null;
+  }
+
+  const renderHiveItem = ({ item }: { item: Hive }) => (
+    <TouchableOpacity 
+      style={styles.hiveItem}
+      onPress={() => navigation.navigate('HiveDetail', { hiveId: item.id })}
+    >
+      <Image source={{ uri: item.avatar }} style={styles.avatar} />
+      <View style={styles.hiveInfo}>
+        <Text style={styles.hiveName}>{item.name}</Text>
+        <Text style={styles.hiveDescription} numberOfLines={2}>{item.description}</Text>
+        <View style={styles.hiveStats}>
+          <Text style={styles.memberCount}>{item.members} members</Text>
+          <View style={styles.energyBar}>
+            <View style={[styles.energyFill, { width: `${item.energy}%` }]} />
+          </View>
+          <Text style={styles.energyText}>{item.energy}%</Text>
+        </View>
+      </View>
+    </TouchableOpacity>
+  );
+
+  return (
+    <View style={styles.container}>
+      {/* Header */}
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>Hives</Text>
+        <TouchableOpacity style={styles.createHiveButton} onPress={() => setShowCreateModal(true)}>
+          <Text style={styles.createHiveText}>Create</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Hive List */}
+      <FlatList
+        data={hives}
+        renderItem={renderHiveItem}
+        keyExtractor={(item) => item.id}
+        style={styles.hiveList}
+        showsVerticalScrollIndicator={false}
+      />
+
+      {/* Create Hive Modal */}
+      <Modal
+        visible={showCreateModal}
+        animationType="slide"
+        presentationStyle="pageSheet"
+        onRequestClose={() => setShowCreateModal(false)}
+      >
+        <View style={styles.modalContainer}>
+          <View style={styles.modalHeader}>
+            <TouchableOpacity onPress={() => setShowCreateModal(false)}>
+              <Text style={styles.modalCancel}>Cancel</Text>
+            </TouchableOpacity>
+            <Text style={styles.modalTitle}>Create New Hive</Text>
+            <TouchableOpacity onPress={handleCreateHive}>
+              <Text style={styles.modalCreate}>Create</Text>
+            </TouchableOpacity>
+          </View>
+
+          <ScrollView style={styles.modalContent}>
+            <View style={styles.inputSection}>
+              <Text style={styles.inputLabel}>🐝 Hive Name</Text>
+              <TextInput
+                style={styles.modalTextInput}
+                placeholder="Enter your hive name..."
+                value={newHiveName}
+                onChangeText={setNewHiveName}
+                maxLength={50}
+              />
+            </View>
+
+            <View style={styles.inputSection}>
+              <Text style={styles.inputLabel}>📝 Description</Text>
+              <TextInput
+                style={[styles.modalTextInput, styles.textArea]}
+                placeholder="Describe your hive's purpose..."
+                value={newHiveDescription}
+                onChangeText={setNewHiveDescription}
+                multiline
+                maxLength={200}
+              />
+            </View>
+
+            <View style={styles.inputSection}>
+              <Text style={styles.inputLabel}>🔒 Privacy Type</Text>
+              <View style={styles.privacyOptions}>
+                <TouchableOpacity 
+                  style={[styles.privacyOption, newHivePrivacy === 'public' && styles.selectedPrivacy]}
+                  onPress={() => setNewHivePrivacy('public')}
+                >
+                  <Ionicons name="globe" size={28} color={newHivePrivacy === 'public' ? '#FFC044' : '#999'} />
+                  <Text style={styles.privacyOptionText}>Public Hive</Text>
+                  <Text style={styles.privacyOptionSubtext}>Anyone can buzz in</Text>
+                </TouchableOpacity>
+                <TouchableOpacity 
+                  style={[styles.privacyOption, newHivePrivacy === 'private' && styles.selectedPrivacy]}
+                  onPress={() => setNewHivePrivacy('private')}
+                >
+                  <Ionicons name="lock-closed" size={28} color={newHivePrivacy === 'private' ? '#FF6B35' : '#999'} />
+                  <Text style={styles.privacyOptionText}>Private Hive</Text>
+                  <Text style={styles.privacyOptionSubtext}>Invite only buzz</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </ScrollView>
+        </View>
+      </Modal>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#fff',
+    paddingTop: 30,
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    backgroundColor: '#fff',
+    borderBottomWidth: 1,
+    borderBottomColor: '#e0e0e0',
+  },
+  headerTitle: {
+    fontSize: 24,
+    fontWeight: '700',
+    color: '#1B1B1B',
+    fontFamily: 'Quicksand_700Bold',
+  },
+  createHiveButton: {
+    backgroundColor: '#FFC044',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 20,
+  },
+  createHiveText: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: '600',
+    fontFamily: 'Quicksand_600SemiBold',
+  },
+  hiveList: {
+    flex: 1,
+  },
+  hiveItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    backgroundColor: '#fff',
+    borderBottomWidth: 1,
+    borderBottomColor: '#f5f5f5',
+  },
+  avatar: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    marginRight: 16,
+  },
+  hiveInfo: {
+    flex: 1,
+  },
+  hiveName: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#1B1B1B',
+    marginBottom: 4,
+    fontFamily: 'Quicksand_600SemiBold',
+  },
+  hiveDescription: {
+    fontSize: 14,
+    color: '#666',
+    marginBottom: 8,
+    fontFamily: 'Quicksand_400Regular',
+  },
+  hiveStats: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  memberCount: {
+    fontSize: 12,
+    color: '#999',
+    marginRight: 12,
+    fontFamily: 'Quicksand_400Regular',
+  },
+  energyBar: {
+    flex: 1,
+    height: 6,
+    backgroundColor: '#f0f0f0',
+    borderRadius: 3,
+    marginRight: 8,
+    overflow: 'hidden',
+  },
+  energyFill: {
+    height: '100%',
+    backgroundColor: '#FFC044',
+    borderRadius: 3,
+  },
+  energyText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#FFC044',
+    fontFamily: 'Quicksand_600SemiBold',
+  },
+  modalContainer: {
+    flex: 1,
+    backgroundColor: '#fff',
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#e0e0e0',
+  },
+  modalCancel: {
+    fontSize: 16,
+    color: '#666',
+    fontFamily: 'Quicksand_400Regular',
+  },
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#1B1B1B',
+    fontFamily: 'Quicksand_600SemiBold',
+  },
+  modalCreate: {
+    fontSize: 16,
+    color: '#FFC044',
+    fontWeight: '600',
+    fontFamily: 'Quicksand_600SemiBold',
+  },
+  modalContent: {
+    flex: 1,
+    padding: 20,
+  },
+  inputSection: {
+    marginBottom: 24,
+  },
+  inputLabel: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#1B1B1B',
+    marginBottom: 8,
+    fontFamily: 'Quicksand_600SemiBold',
+  },
+  modalTextInput: {
+    borderWidth: 1,
+    borderColor: '#e0e0e0',
+    borderRadius: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    fontSize: 16,
+    fontFamily: 'Quicksand_400Regular',
+  },
+  textArea: {
+    height: 80,
+    textAlignVertical: 'top',
+  },
+  privacyOptions: {
+    gap: 12,
+  },
+  privacyOption: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#e0e0e0',
+    borderRadius: 12,
+  },
+  selectedPrivacy: {
+    borderColor: '#FFC044',
+    backgroundColor: '#fff9f0',
+  },
+  privacyOptionText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#1B1B1B',
+    marginLeft: 12,
+    fontFamily: 'Quicksand_600SemiBold',
+  },
+  privacyOptionSubtext: {
+    fontSize: 12,
+    color: '#666',
+    marginLeft: 12,
+    fontFamily: 'Quicksand_400Regular',
+  },
+});
+
+export default HivesScreen;

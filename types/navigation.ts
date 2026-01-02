@@ -3,9 +3,12 @@ export type StackParamList = {
   Onboarding: undefined;
   Login: undefined;
   NumberVerification: undefined;
+  Home: undefined;
+  AddFriends: undefined;
+  Chat: { userId: string };
+  Call: { userId: string };
+  HiveDetail: { hiveId: string };
   // Add other screen names here as needed
   Register: undefined;
-  Home: undefined;
-  Chat: undefined;
   Profile: undefined;
 };

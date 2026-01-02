@@ -1,0 +1,243 @@
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, Image, TextInput } from 'react-native';
+import { useNavigation, NavigationProp } from '@react-navigation/native';
+import { StackParamList } from '../types/navigation';
+import { useFonts } from 'expo-font';
+import { Quicksand_400Regular, Quicksand_600SemiBold, Quicksand_700Bold } from '@expo-google-fonts/quicksand';
+
+interface Chat {
+  id: string;
+  name: string;
+  lastMessage: string;
+  time: string;
+  unread: number;
+  avatar: string;
+}
+
+const ChatsScreen = () => {
+  const navigation = useNavigation<NavigationProp<StackParamList>>();
+  const [fontsLoaded] = useFonts({
+    Quicksand_400Regular,
+    Quicksand_600SemiBold,
+    Quicksand_700Bold,
+  });
+
+  // Mock chat data
+  const [chats] = useState<Chat[]>([
+    {
+      id: '1',
+      name: 'Sarah Johnson',
+      lastMessage: 'Hey! How are you doing?',
+      time: '2:30 PM',
+      unread: 2,
+      avatar: 'https://i.pravatar.cc/150?img=1',
+    },
+    {
+      id: '2',
+      name: 'Dev Team',
+      lastMessage: 'The new feature is ready for testing',
+      time: '1:15 PM',
+      unread: 0,
+      avatar: 'https://i.pravatar.cc/150?img=2',
+    },
+    {
+      id: '3',
+      name: 'Mom',
+      lastMessage: 'Don\'t forget dinner tomorrow!',
+      time: '12:45 PM',
+      unread: 1,
+      avatar: 'https://i.pravatar.cc/150?img=3',
+    },
+    {
+      id: '4',
+      name: 'Alex Chen',
+      lastMessage: 'Thanks for the help!',
+      time: '11:30 AM',
+      unread: 0,
+      avatar: 'https://i.pravatar.cc/150?img=4',
+    },
+    {
+      id: '5',
+      name: 'Work Group',
+      lastMessage: 'Meeting at 3 PM today',
+      time: 'Yesterday',
+      unread: 5,
+      avatar: 'https://i.pravatar.cc/150?img=5',
+    },
+  ]);
+
+  const [searchQuery, setSearchQuery] = useState('');
+
+  if (!fontsLoaded) {
+    return null;
+  }
+
+  const renderChatItem = ({ item }: { item: Chat }) => (
+    <TouchableOpacity 
+      style={styles.chatItem}
+      onPress={() => navigation.navigate('Chat', { userId: item.id })}
+    >
+      <Image source={{ uri: item.avatar }} style={styles.avatar} />
+      <View style={styles.chatInfo}>
+        <View style={styles.chatHeader}>
+          <Text style={styles.chatName}>{item.name}</Text>
+          <Text style={styles.chatTime}>{item.time}</Text>
+        </View>
+        <Text style={styles.lastMessage} numberOfLines={1}>{item.lastMessage}</Text>
+      </View>
+      {item.unread > 0 && (
+        <View style={styles.unreadBadge}>
+          <Text style={styles.unreadCount}>{item.unread}</Text>
+        </View>
+      )}
+    </TouchableOpacity>
+  );
+
+  const filteredChats = chats.filter(chat =>
+    chat.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    chat.lastMessage.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  return (
+    <View style={styles.container}>
+      {/* Header */}
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>Chats</Text>
+        <TouchableOpacity style={styles.newChatButton} onPress={() => navigation.navigate('AddFriends')}>
+          <Text style={styles.newChatText}>New</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Search Bar */}
+      <View style={styles.searchContainer}>
+        <TextInput
+          style={styles.searchInput}
+          placeholder="Search chats..."
+          placeholderTextColor="#999"
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+        />
+      </View>
+
+      {/* Chat List */}
+      <FlatList
+        data={filteredChats}
+        renderItem={renderChatItem}
+        keyExtractor={(item) => item.id}
+        style={styles.chatList}
+        showsVerticalScrollIndicator={false}
+      />
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#fff',
+    paddingTop: 30,
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    backgroundColor: '#fff',
+    borderBottomWidth: 1,
+    borderBottomColor: '#e0e0e0',
+  },
+  headerTitle: {
+    fontSize: 24,
+    fontWeight: '700',
+    color: '#1B1B1B',
+    fontFamily: 'Quicksand_700Bold',
+  },
+  newChatButton: {
+    backgroundColor: '#FFC044',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 20,
+  },
+  newChatText: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: '600',
+    fontFamily: 'Quicksand_600SemiBold',
+  },
+  searchContainer: {
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    backgroundColor: '#f8f9fa',
+  },
+  searchInput: {
+    backgroundColor: '#fff',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderRadius: 8,
+    fontSize: 16,
+    fontFamily: 'Quicksand_400Regular',
+    borderWidth: 1,
+    borderColor: '#e0e0e0',
+  },
+  chatList: {
+    flex: 1,
+  },
+  chatItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    backgroundColor: '#fff',
+    borderBottomWidth: 1,
+    borderBottomColor: '#f5f5f5',
+  },
+  avatar: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    marginRight: 12,
+  },
+  chatInfo: {
+    flex: 1,
+  },
+  chatHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  chatName: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#1B1B1B',
+    fontFamily: 'Quicksand_600SemiBold',
+  },
+  chatTime: {
+    fontSize: 12,
+    color: '#999',
+    fontFamily: 'Quicksand_400Regular',
+  },
+  lastMessage: {
+    fontSize: 14,
+    color: '#666',
+    fontFamily: 'Quicksand_400Regular',
+  },
+  unreadBadge: {
+    backgroundColor: '#FFC044',
+    borderRadius: 10,
+    minWidth: 20,
+    height: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 8,
+  },
+  unreadCount: {
+    color: '#fff',
+    fontSize: 12,
+    fontWeight: '600',
+    fontFamily: 'Quicksand_600SemiBold',
+  },
+});
+
+export default ChatsScreen;

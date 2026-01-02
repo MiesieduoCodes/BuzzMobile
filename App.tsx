@@ -7,6 +7,11 @@ import SplashScreen from './auth/SplashScreen';
 import OnboardingScreen from './auth/OnboardingScreen';
 import LoginScreen from './auth/LoginScreen';
 import NumberVerificationScreen from './auth/NumberVerificationScreen';
+import TabNavigator from './navigation/TabNavigator';
+import AddFriendsScreen from './screens/AddFriendsScreen';
+import ChatScreen from './screens/ChatScreen';
+import CallScreen from './screens/CallScreen';
+import HiveScreen from './screens/HiveScreen';
 import { StackParamList } from './types/navigation';
 
 const Stack = createStackNavigator<StackParamList>();
@@ -18,6 +23,11 @@ const AppNavigator = () => {
       <Stack.Screen name="Onboarding" component={OnboardingScreen} />
       <Stack.Screen name="Login" component={LoginScreen} />
       <Stack.Screen name="NumberVerification" component={NumberVerificationScreen} />
+      <Stack.Screen name="Home" component={TabNavigator} />
+      <Stack.Screen name="AddFriends" component={AddFriendsScreen} />
+      <Stack.Screen name="Chat" component={ChatScreen} />
+      <Stack.Screen name="Call" component={CallScreen} />
+      <Stack.Screen name="HiveDetail" component={HiveScreen} />
     </Stack.Navigator>
   );
 };

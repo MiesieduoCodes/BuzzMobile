@@ -18,6 +18,7 @@ const NumberVerificationScreen = () => {
   const toastAnimation = useRef(new Animated.Value(-100)).current;
   const [isResending, setIsResending] = useState(false);
   const [resendCountdown, setResendCountdown] = useState(0);
+  const [isVerified, setIsVerified] = useState(false);
   const [fontsLoaded] = useFonts({
     Quicksand_400Regular,
     Quicksand_600SemiBold,
@@ -76,15 +77,12 @@ const NumberVerificationScreen = () => {
       // Simulate verification process with 3-second timer
       setTimeout(() => {
         setIsVerifying(false);
+        setIsVerified(true);
         
-        // Show toast message
-        showToastMessage("We've sent you another verification code. This time, try entering it a bit faster! 🚀");
-        
-        // Clear the input fields
-        setVerificationCode(['', '', '', '', '', '']);
-        
-        // Focus on first input
-        inputRefs.current[0]?.focus();
+        // Navigate to home screen after 2 seconds
+        setTimeout(() => {
+          navigation.navigate('Home');
+        }, 2000);
       }, 3000);
     }
   };
@@ -130,8 +128,9 @@ const NumberVerificationScreen = () => {
         </Animated.View>
       )}
       
-      {/* White Card */}
-      <View style={styles.card}>
+      {!isVerified ? (
+        /* Verification Form */
+        <View style={styles.card}>
         {/* Phone Icon */}
         <View style={styles.iconContainer}>
           <View style={styles.iconBackground}>
@@ -196,7 +195,22 @@ const NumberVerificationScreen = () => {
         <TouchableOpacity style={styles.changePhoneButton} onPress={handleChangePhone}>
           <Text style={styles.changePhoneText}>Change phone number</Text>
         </TouchableOpacity>
-      </View>
+        </View>
+      ) : (
+        /* Success Screen */
+        <View style={styles.successCard}>
+          {/* Big Green Check */}
+          <View style={styles.successIconContainer}>
+            <View style={styles.successIcon}>
+              <Text style={styles.successCheck}>✓</Text>
+            </View>
+          </View>
+
+          {/* Success Message */}
+          <Text style={styles.successTitle}>Bee Verified</Text>
+          <Text style={styles.successSubtitle}>Welcome to the busyest hive!</Text>
+        </View>
+      )}
     </View>
   );
 };
@@ -359,6 +373,51 @@ const styles = StyleSheet.create({
   toastText: {
     color: '#fff',
     fontSize: 14,
+    textAlign: 'center',
+    fontFamily: 'Quicksand_400Regular',
+  },
+  // Success screen styles
+  successCard: {
+    backgroundColor: '#fff',
+    borderRadius: 16,
+    padding: 48,
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
+    elevation: 8,
+  },
+  successIconContainer: {
+    marginBottom: 32,
+  },
+  successIcon: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: '#4CAF50',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  successCheck: {
+    color: '#fff',
+    fontSize: 40,
+    fontWeight: 'bold',
+  },
+  successTitle: {
+    fontSize: 28,
+    fontWeight: '700',
+    color: '#4CAF50',
+    textAlign: 'center',
+    marginBottom: 8,
+    fontFamily: 'Quicksand_700Bold',
+  },
+  successSubtitle: {
+    fontSize: 18,
+    color: '#666',
     textAlign: 'center',
     fontFamily: 'Quicksand_400Regular',
   },

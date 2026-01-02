@@ -14,6 +14,7 @@ const LoginScreen = () => {
   const [countryCode, setCountryCode] = useState('+1');
   const [selectedCountry, setSelectedCountry] = useState('United States');
   const [showCountryPicker, setShowCountryPicker] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const [fontsLoaded] = useFonts({
     Quicksand_400Regular,
     Quicksand_600SemiBold,
@@ -49,6 +50,11 @@ const LoginScreen = () => {
     const country = countries.find(c => c.code === countryCode);
     return country ? country.flag : 'https://flagcdn.com/w40/us.png';
   };
+
+  const filteredCountries = countries.filter(country => 
+    country.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    country.code.includes(searchQuery)
+  );
 
   return (
     <View style={styles.container}>
@@ -148,8 +154,20 @@ const LoginScreen = () => {
               <View style={styles.placeholder} />
             </View>
             
+            {/* Search Input */}
+            <View style={styles.searchContainer}>
+              <TextInput
+                style={styles.searchInput}
+                placeholder="Search country or code..."
+                placeholderTextColor="#999"
+                value={searchQuery}
+                onChangeText={setSearchQuery}
+                autoFocus={true}
+              />
+            </View>
+            
             <ScrollView style={styles.countryList}>
-              {countries.map((country, index) => (
+              {filteredCountries.map((country, index) => (
                 <TouchableOpacity
                   key={`${country.code}-${index}`}
                   style={styles.countryItem}
@@ -343,6 +361,20 @@ const styles = StyleSheet.create({
     paddingVertical: 15,
     borderBottomWidth: 1,
     borderBottomColor: '#e0e0e0',
+  },
+  searchContainer: {
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#f5f5f5',
+  },
+  searchInput: {
+    fontSize: 16,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    backgroundColor: '#f8f8f8',
+    borderRadius: 8,
+    fontFamily: 'Quicksand_400Regular',
   },
   cancelButton: {
     fontSize: 16,
