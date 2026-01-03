@@ -74,10 +74,10 @@ const TabNavigator = () => {
             style={[styles.tabButton, activeTab === tab.id && styles.tabButtonActive]}
             onPress={() => handleTabChange(index)}
           >
-            <Text style={[styles.tabIcon, activeTab === tab.id && styles.tabIconActive]}>
+            <Text style={[styles.tabIcon, activeTab === tab.id && { color: colors.primary }]}>
               {tab.icon}
             </Text>
-            <Text style={[styles.tabButtonText, activeTab === tab.id && { color: colors.primary }]}>
+            <Text style={[styles.tabButtonText, activeTab === tab.id ? { color: colors.primary } : { color: colors.textSecondary }]}>
               {tab.id}
             </Text>
           </TouchableOpacity>
@@ -90,7 +90,6 @@ const TabNavigator = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f8f9fa',
   },
   contentArea: {
     flex: 1,
@@ -102,9 +101,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: 65,
-    backgroundColor: '#fff',
     borderTopWidth: 1,
-    borderTopColor: '#e0e0e0',
     flexDirection: 'row',
     paddingBottom: 8,
     paddingTop: 8,
@@ -127,12 +124,10 @@ const styles = StyleSheet.create({
   },
   tabButtonText: {
     fontSize: 12,
-    color: '#999',
     fontFamily: 'Quicksand_600SemiBold',
     textAlign: 'center',
   },
   tabButtonTextActive: {
-    color: '#FFB800',
   },
 });
 

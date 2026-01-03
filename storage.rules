@@ -1,0 +1,240 @@
+// Firebase Storage Security Rules for Buzz App - Production Ready
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function getUserId() {
+      return request.auth.uid;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && getUserId() == userId;
+    }
+    
+    function isValidImageFile() {
+      return request.resource.size < 10 * 1024 * 1024 && // 10MB limit
+             request.resource.contentType.matches('image/.*');
+    }
+    
+    function isValidAudioFile() {
+      return request.resource.size < 25 * 1024 * 1024 && // 25MB limit
+             request.resource.contentType.matches('audio/.*');
+    }
+    
+    function isValidVideoFile() {
+      return request.resource.size < 100 * 1024 * 1024 && // 100MB limit
+             request.resource.contentType.matches('video/.*');
+    }
+    
+    function isValidDocumentFile() {
+      return request.resource.size < 50 * 1024 * 1024 && // 50MB limit
+             (request.resource.contentType.matches('application/pdf') ||
+              request.resource.contentType.matches('application/msword') ||
+              request.resource.contentType.matches('application/vnd.openxmlformats-officedocument.*') ||
+              request.resource.contentType.matches('text/.*'));
+    }
+
+    // User profile pictures
+    match /profile_pictures/{userId}/{fileName} {
+      allow read: if isAuthenticated();
+      allow write: if isOwner(userId) && 
+                     isValidImageFile() &&
+                     fileName.matches('.*\\.(jpg|jpeg|png|webp)');
+      allow delete: if isOwner(userId);
+    }
+
+    // Chat media files (images, audio, video, documents)
+    match /chat_media/{chatId}/{fileName} {
+      allow read: if isAuthenticated() && isChatParticipant(chatId);
+      allow write: if isAuthenticated() && 
+                     isChatParticipant(chatId) &&
+                     (isValidImageFile() || isValidAudioFile() || isValidVideoFile() || isValidDocumentFile());
+      allow delete: if isAuthenticated() && 
+                      isChatParticipant(chatId) &&
+                      isMediaOwner(chatId, fileName);
+      
+      function isChatParticipant(chatId) {
+        // Check if user is participant of the chat
+        return getUserId() in firestore.get(/databases/(default)/documents/chats/$(chatId)).data.participants;
+      }
+      
+      function isMediaOwner(chatId, fileName) {
+        // Check if the user uploaded this file (stored in metadata)
+        return resource.metadata.uploader == getUserId();
+      }
+    }
+
+    // Hive media files (for community content)
+    match /hive_media/{hiveId}/{fileName} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated() && 
+                     isHiveMember(hiveId) &&
+                     (isValidImageFile() || isValidVideoFile());
+      allow delete: if isAuthenticated() && 
+                      (isHiveAdmin(hiveId) || resource.metadata.uploader == getUserId());
+      
+      function isHiveMember(hiveId) {
+        return getUserId() in firestore.get(/databases/(default)/documents/hives/$(hiveId)).data.members;
+      }
+      
+      function isHiveAdmin(hiveId) {
+        return getUserId() in firestore.get(/databases/(default)/documents/hives/$(hiveId)).data.admins;
+      }
+    }
+
+    // Moment media files (ephemeral content)
+    match /moment_media/{userId}/{fileName} {
+      allow read: if isAuthenticated() && 
+                    (isOwner(userId) || 
+                     getMomentVisibility(userId, fileName) == 'public' ||
+                     getUserId() in getMomentViewers(userId, fileName));
+      allow write: if isOwner(userId) && 
+                     (isValidImageFile() || isValidVideoFile());
+      allow delete: if isOwner(userId);
+      
+      function getMomentVisibility(userId, fileName) {
+        // Get moment visibility from Firestore
+        let momentId = fileName.split('_')[0];
+        return firestore.get(/databases/(default)/documents/moments/$(momentId)).data.visibility;
+      }
+      
+      function getMomentViewers(userId, fileName) {
+        // Get moment viewers list from Firestore
+        let momentId = fileName.split('_')[0];
+        return firestore.get(/databases/(default)/documents/moments/$(momentId)).data.viewers;
+      }
+    }
+
+    // Temporary upload directory (for processing)
+    match /temp/{userId}/{fileName} {
+      allow read, write: if isOwner(userId) && 
+                           request.resource.size < 200 * 1024 * 1024; // 200MB temp limit
+      allow delete: if isOwner(userId);
+    }
+
+    // App assets (read-only for users)
+    match /assets/{fileName} {
+      allow read: if true; // Public assets
+      allow write: if false; // Only admins can upload assets
+    }
+
+    // User backup data (for GDPR compliance)
+    match /user_backups/{userId}/{fileName} {
+      allow read: if isOwner(userId);
+      allow write: if false; // Only Cloud Functions can create backups
+      allow delete: if isOwner(userId); // Users can delete their backup data
+    }
+
+    // System files (admin only)
+    match /system/{fileName} {
+      allow read, write: if false; // Only Cloud Functions and admin access
+    }
+
+    // Thumbnails (auto-generated)
+    match /thumbnails/{path=**} {
+      allow read: if isAuthenticated();
+      allow write: if false; // Only Cloud Functions can generate thumbnails
+    }
+
+    // Compressed media (auto-generated)
+    match /compressed/{path=**} {
+      allow read: if isAuthenticated();
+      allow write: if false; // Only Cloud Functions can create compressed versions
+    }
+
+    // Document files (for document management)
+    match /documents/{workspaceId}/{fileName} {
+      allow read: if isAuthenticated() && isWorkspaceMember(workspaceId);
+      allow write: if isAuthenticated() &&
+                      isWorkspaceMember(workspaceId) &&
+                      isValidDocumentFile();
+      allow delete: if isAuthenticated() &&
+                       isWorkspaceMember(workspaceId) &&
+                       resource.metadata.uploader == getUserId();
+
+      function isWorkspaceMember(workspaceId) {
+        // Check if user is member of workspace
+        return getUserId() in firestore.get(/databases/(default)/documents/workspaces/$(workspaceId)).data.members;
+      }
+
+      function isValidDocumentFile() {
+        return request.resource.size < 50 * 1024 * 1024 && // 50MB limit
+              (request.resource.contentType.matches('application/pdf') ||
+               request.resource.contentType.matches('application/msword') ||
+               request.resource.contentType.matches('application/vnd.openxmlformats-officedocument.*') ||
+               request.resource.contentType.matches('text/.*') ||
+               request.resource.contentType.matches('image/.*'));
+      }
+    }
+
+    // Workspace assets (logos, banners, etc.)
+    match /workspaces/{workspaceId}/assets/{fileName} {
+      allow read: if isAuthenticated() && isWorkspaceMember(workspaceId);
+      allow write: if isAuthenticated() &&
+                      isWorkspaceMember(workspaceId) &&
+                      isValidAssetFile();
+      allow delete: if isAuthenticated() &&
+                       (isWorkspaceAdmin(workspaceId) || resource.metadata.uploader == getUserId());
+
+      function isWorkspaceMember(workspaceId) {
+        return getUserId() in firestore.get(/databases/(default)/documents/workspaces/$(workspaceId)).data.members;
+      }
+
+      function isWorkspaceAdmin(workspaceId) {
+        return getUserId() in firestore.get(/databases/(default)/documents/workspaces/$(workspaceId)).data.admins;
+      }
+
+      function isValidAssetFile() {
+        return request.resource.size < 5 * 1024 * 1024 && // 5MB limit
+              (request.resource.contentType.matches('image/.*'));
+      }
+    }
+
+    // Meeting recordings and attachments
+    match /meetings/{meetingId}/{fileName} {
+      allow read: if isAuthenticated() && isMeetingParticipant(meetingId);
+      allow write: if isAuthenticated() &&
+                      isMeetingParticipant(meetingId) &&
+                      isValidMeetingFile();
+      allow delete: if isAuthenticated() &&
+                       (isMeetingOrganizer(meetingId) || resource.metadata.uploader == getUserId());
+
+      function isMeetingParticipant(meetingId) {
+        return getUserId() in firestore.get(/databases/(default)/documents/meetings/$(meetingId)).data.attendees;
+      }
+
+      function isMeetingOrganizer(meetingId) {
+        return isOwner(firestore.get(/databases/(default)/documents/meetings/$(meetingId)).data.organizerId);
+      }
+
+      function isValidMeetingFile() {
+        return request.resource.size < 100 * 1024 * 1024 && // 100MB limit for recordings
+              (request.resource.contentType.matches('video/.*') ||
+               request.resource.contentType.matches('audio/.*') ||
+               request.resource.contentType.matches('application/pdf') ||
+               request.resource.contentType.matches('image/.*'));
+      }
+    }
+
+    // Call recordings (for call history)
+    match /call_recordings/{callId}/{fileName} {
+      allow read: if isAuthenticated() && isCallParticipant(callId);
+      allow write: if false; // Only Cloud Functions can upload recordings
+      allow delete: if isAuthenticated() && isCallParticipant(callId);
+
+      function isCallParticipant(callId) {
+        return getUserId() in firestore.get(/databases/(default)/documents/calls/$(callId)).data.participants;
+      }
+    }
+
+    // Default deny rule
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

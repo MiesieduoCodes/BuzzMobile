@@ -217,10 +217,10 @@ const HiveScreen = () => {
       )}
       <View style={[
         styles.messageBubble,
-        item.sender === 'You' ? styles.myBubble : styles.otherBubble
+        item.sender === 'You' ? [styles.myBubble, { backgroundColor: colors.primary }] : [styles.otherBubble, { backgroundColor: colors.surface, borderColor: colors.border }]
       ]}>
         {item.sender !== 'You' && (
-          <Text style={styles.senderName}>{item.sender}</Text>
+          <Text style={[styles.senderName, { color: colors.textSecondary }]}>{item.sender}</Text>
         )}
         {item.isVoiceMessage ? (
           <TouchableOpacity 
@@ -260,21 +260,21 @@ const HiveScreen = () => {
             </View>
           </TouchableOpacity>
         ) : item.isVibe ? (
-          <View style={styles.vibeMessage}>
-            <Text style={styles.vibeText}>{item.text}</Text>
-            <View style={styles.vibeIndicator} />
+          <View style={[styles.vibeMessage, { backgroundColor: colors.surface + '20', borderColor: colors.primary }]}>
+            <Text style={[styles.vibeText, { color: colors.text }]}>{item.text}</Text>
+            <View style={[styles.vibeIndicator, { backgroundColor: colors.primary }]} />
           </View>
         ) : (
           <Text style={[
             styles.messageText,
-            item.sender === 'You' ? styles.myMessageText : styles.otherMessageText
+            item.sender === 'You' ? [styles.myMessageText, { color: '#fff' }] : [styles.otherMessageText, { color: colors.text }]
           ]}>
             {item.text}
           </Text>
         )}
         <Text style={[
           styles.messageTime,
-          item.sender === 'You' ? styles.myMessageTime : styles.otherMessageTime
+          item.sender === 'You' ? [styles.myMessageTime, { color: 'rgba(255, 255, 255, 0.7)' }] : [styles.otherMessageTime, { color: colors.textSecondary }]
         ]}>
           {item.time}
         </Text>
@@ -286,16 +286,16 @@ const HiveScreen = () => {
   );
 
   const renderMember = ({ item }: { item: HiveMember }) => (
-    <View style={styles.memberContainer}>
+    <View style={[styles.memberContainer, { borderBottomColor: colors.border, backgroundColor: colors.surface }]}>
       <Image source={{ uri: item.avatar }} style={styles.memberAvatar} />
       <View style={styles.memberInfo}>
-        <Text style={styles.memberName}>{item.name}</Text>
-        <Text style={styles.memberRole}>{item.role === 'admin' ? '👑 Admin' : '🐝 Member'}</Text>
-        <Text style={styles.memberJoined}>Joined {item.joinedDate}</Text>
+        <Text style={[styles.memberName, { color: colors.text }]}>{item.name}</Text>
+        <Text style={[styles.memberRole, { color: colors.textSecondary }]}>{item.role === 'admin' ? '👑 Admin' : '🐝 Member'}</Text>
+        <Text style={[styles.memberJoined, { color: colors.textSecondary }]}>Joined {item.joinedDate}</Text>
       </View>
       {item.role === 'admin' && (
-        <View style={styles.adminBadge}>
-          <Text style={styles.adminBadgeText}>Admin</Text>
+        <View style={[styles.adminBadge, { backgroundColor: colors.primary }]}>
+          <Text style={[styles.adminBadgeText, { color: colors.text }]}>Admin</Text>
         </View>
       )}
     </View>
@@ -348,39 +348,39 @@ const HiveScreen = () => {
       </View>
 
       {/* Tab Navigation */}
-      <View style={styles.tabNavigation}>
+      <View style={[styles.tabNavigation, { borderBottomColor: colors.border, backgroundColor: colors.background }]}>
         <TouchableOpacity 
-          style={[styles.tabButton, activeTab === 'messages' && styles.activeTab]}
+          style={[styles.tabButton, activeTab === 'messages' && [styles.activeTab, { borderBottomColor: colors.primary }]]}
           onPress={() => setActiveTab('messages')}
         >
           <Ionicons 
             name="chatbubble-ellipses" 
             size={20} 
-            color={activeTab === 'messages' ? colors.primary : colors.textSecondary} 
+            color={activeTab === 'messages' ? colors.primary : colors.text} 
           />
-          <Text style={[styles.tabButtonText, activeTab === 'messages' && styles.activeTabText]}>Buzz</Text>
+          <Text style={[styles.tabButtonText, activeTab === 'messages' ? { color: colors.primary } : { color: colors.text }]}>Buzz</Text>
         </TouchableOpacity>
         <TouchableOpacity 
-          style={[styles.tabButton, activeTab === 'members' && styles.activeTab]}
+          style={[styles.tabButton, activeTab === 'members' && [styles.activeTab, { borderBottomColor: colors.primary }]]}
           onPress={() => setActiveTab('members')}
         >
           <Ionicons 
             name="people" 
             size={20} 
-            color={activeTab === 'members' ? colors.primary : colors.textSecondary} 
+            color={activeTab === 'members' ? colors.primary : colors.text} 
           />
-          <Text style={[styles.tabButtonText, activeTab === 'members' && styles.activeTabText]}>Swarm</Text>
+          <Text style={[styles.tabButtonText, activeTab === 'members' ? { color: colors.primary } : { color: colors.text }]}>Swarm</Text>
         </TouchableOpacity>
         <TouchableOpacity 
-          style={[styles.tabButton, activeTab === 'info' && styles.activeTab]}
+          style={[styles.tabButton, activeTab === 'info' && [styles.activeTab, { borderBottomColor: colors.primary }]]}
           onPress={() => setActiveTab('info')}
         >
           <Ionicons 
             name="information-circle" 
             size={20} 
-            color={activeTab === 'info' ? colors.primary : colors.textSecondary} 
+            color={activeTab === 'info' ? colors.primary : colors.text} 
           />
-          <Text style={[styles.tabButtonText, activeTab === 'info' && styles.activeTabText]}>Hive</Text>
+          <Text style={[styles.tabButtonText, activeTab === 'info' ? { color: colors.primary } : { color: colors.text }]}>Hive</Text>
         </TouchableOpacity>
       </View>
 
@@ -447,29 +447,29 @@ const HiveScreen = () => {
             data={members}
             renderItem={renderMember}
             keyExtractor={(item) => item.id}
-            style={styles.membersList}
+            style={[styles.membersList, { backgroundColor: colors.background }]}
             showsVerticalScrollIndicator={false}
             contentContainerStyle={styles.membersContent}
           />
         )}
 
         {activeTab === 'info' && (
-          <ScrollView style={styles.infoContainer}>
-            <View style={styles.infoCard}>
-              <Text style={styles.infoTitle}>🐝 About {hive.name}</Text>
-              <Text style={styles.infoDescription}>{hive.description}</Text>
+          <ScrollView style={[styles.infoContainer, { backgroundColor: colors.background }]}>
+            <View style={[styles.infoCard, { backgroundColor: colors.surface }]}>
+              <Text style={[styles.infoTitle, { color: colors.text }]}>🐝 About {hive.name}</Text>
+              <Text style={[styles.infoDescription, { color: colors.textSecondary }]}>{hive.description}</Text>
             </View>
-            <View style={styles.infoCard}>
-              <Text style={styles.infoTitle}>👑 Hive Keeper</Text>
-              <Text style={styles.infoText}>{hive.createdBy}</Text>
-              <Text style={styles.infoSubtext}>Since {hive.createdDate}</Text>
+            <View style={[styles.infoCard, { backgroundColor: colors.surface }]}>
+              <Text style={[styles.infoTitle, { color: colors.text }]}>👑 Hive Keeper</Text>
+              <Text style={[styles.infoText, { color: colors.text }]}>{hive.createdBy}</Text>
+              <Text style={[styles.infoSubtext, { color: colors.textSecondary }]}>Since {hive.createdDate}</Text>
             </View>
-            <View style={styles.infoCard}>
-              <Text style={styles.infoTitle}>📜 Hive Rules</Text>
-              <Text style={styles.infoText}>• Spread positive vibes</Text>
-              <Text style={styles.infoText}>• Support fellow bees</Text>
-              <Text style={styles.infoText}>• Share creative honey</Text>
-              <Text style={styles.infoText}>• Keep the hive buzzing</Text>
+            <View style={[styles.infoCard, { backgroundColor: colors.surface }]}>
+              <Text style={[styles.infoTitle, { color: colors.text }]}>📜 Hive Rules</Text>
+              <Text style={[styles.infoText, { color: colors.text }]}>• Spread positive vibes</Text>
+              <Text style={[styles.infoText, { color: colors.text }]}>• Support fellow bees</Text>
+              <Text style={[styles.infoText, { color: colors.text }]}>• Share creative honey</Text>
+              <Text style={[styles.infoText, { color: colors.text }]}>• Keep the hive buzzing</Text>
             </View>
           </ScrollView>
         )}
@@ -482,12 +482,12 @@ const HiveScreen = () => {
         presentationStyle="pageSheet"
         onRequestClose={() => setShowMenuModal(false)}
       >
-        <View style={styles.modalContainer}>
-          <View style={styles.modalHeader}>
+        <View style={[styles.modalContainer, { backgroundColor: colors.background }]}>
+          <View style={[styles.modalHeader, { borderBottomColor: colors.border }]}>
             <TouchableOpacity onPress={() => setShowMenuModal(false)}>
-              <Text style={styles.modalCancel}>Cancel</Text>
+              <Text style={[styles.modalCancel, { color: colors.primary }]}>Cancel</Text>
             </TouchableOpacity>
-            <Text style={styles.modalTitle}>Hive Options</Text>
+            <Text style={[styles.modalTitle, { color: colors.text }]}>Hive Options</Text>
             <View style={{ width: 60 }} />
           </View>
 
@@ -495,8 +495,8 @@ const HiveScreen = () => {
             <TouchableOpacity style={styles.menuOption} onPress={handleMuteNotifications}>
               <Ionicons name="notifications-off" size={24} color={colors.textSecondary} />
               <View style={styles.menuOptionText}>
-                <Text style={styles.menuOptionTitle}>Mute Notifications</Text>
-                <Text style={styles.menuOptionSubtext}>Stop receiving notifications</Text>
+                <Text style={[styles.menuOptionTitle, { color: colors.text }]}>Mute Notifications</Text>
+                <Text style={[styles.menuOptionSubtext, { color: colors.textSecondary }]}>Stop receiving notifications</Text>
               </View>
               <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
             </TouchableOpacity>
@@ -504,8 +504,8 @@ const HiveScreen = () => {
             <TouchableOpacity style={styles.menuOption} onPress={handleClearConversation}>
               <Ionicons name="trash" size={24} color={colors.error} />
               <View style={styles.menuOptionText}>
-                <Text style={[styles.menuOptionTitle, styles.dangerText]}>Clear Conversation</Text>
-                <Text style={styles.menuOptionSubtext}>Delete all messages permanently</Text>
+                <Text style={[styles.menuOptionTitle, styles.dangerText, { color: colors.error }]}>Clear Conversation</Text>
+                <Text style={[styles.menuOptionSubtext, { color: colors.textSecondary }]}>Delete all messages permanently</Text>
               </View>
               <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
             </TouchableOpacity>
@@ -513,29 +513,29 @@ const HiveScreen = () => {
             <TouchableOpacity style={styles.menuOption} onPress={handleLeaveHive}>
               <Ionicons name="exit" size={24} color={colors.error} />
               <View style={styles.menuOptionText}>
-                <Text style={[styles.menuOptionTitle, styles.dangerText]}>Leave Hive</Text>
-                <Text style={styles.menuOptionSubtext}>Leave this community permanently</Text>
+                <Text style={[styles.menuOptionTitle, styles.dangerText, { color: colors.error }]}>Leave Hive</Text>
+                <Text style={[styles.menuOptionSubtext, { color: colors.textSecondary }]}>Leave this community permanently</Text>
               </View>
               <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
             </TouchableOpacity>
 
             <View style={styles.menuSection}>
-              <Text style={styles.menuSectionTitle}>Hive Information</Text>
+              <Text style={[styles.menuSectionTitle, { color: colors.text }]}>Hive Information</Text>
             </View>
 
             <View style={styles.menuInfo}>
-              <Text style={styles.menuInfoLabel}>Created</Text>
-              <Text style={styles.menuInfoValue}>{hive.createdDate}</Text>
+              <Text style={[styles.menuInfoLabel, { color: colors.textSecondary }]}>Created</Text>
+              <Text style={[styles.menuInfoValue, { color: colors.text }]}>{hive.createdDate}</Text>
             </View>
 
             <View style={styles.menuInfo}>
-              <Text style={styles.menuInfoLabel}>Privacy</Text>
-              <Text style={styles.menuInfoValue}>{hive.isPrivate ? 'Private' : 'Public'}</Text>
+              <Text style={[styles.menuInfoLabel, { color: colors.textSecondary }]}>Privacy</Text>
+              <Text style={[styles.menuInfoValue, { color: colors.text }]}>{hive.isPrivate ? 'Private' : 'Public'}</Text>
             </View>
 
             <View style={styles.menuInfo}>
-              <Text style={styles.menuInfoLabel}>Members</Text>
-              <Text style={styles.menuInfoValue}>{hive.memberCount} bees</Text>
+              <Text style={[styles.menuInfoLabel, { color: colors.textSecondary }]}>Members</Text>
+              <Text style={[styles.menuInfoValue, { color: colors.text }]}>{hive.memberCount} bees</Text>
             </View>
           </ScrollView>
         </View>
@@ -800,7 +800,6 @@ const styles = StyleSheet.create({
     fontFamily: 'Quicksand_400Regular',
   },
   myMessageText: {
-    color: '#fff',
   },
   otherMessageText: {
   },

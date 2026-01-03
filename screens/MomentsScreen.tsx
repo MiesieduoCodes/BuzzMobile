@@ -4,6 +4,7 @@ import { useNavigation, NavigationProp } from '@react-navigation/native';
 import { StackParamList } from '../types/navigation';
 import { useFonts } from 'expo-font';
 import { Quicksand_400Regular, Quicksand_600SemiBold, Quicksand_700Bold } from '@expo-google-fonts/quicksand';
+import { useTheme } from '../contexts/ThemeContext';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 interface Comment {
@@ -29,6 +30,7 @@ interface Moment {
 
 const MomentsScreen = () => {
   const navigation = useNavigation<NavigationProp<StackParamList>>();
+  const { colors } = useTheme();
   const [fontsLoaded] = useFonts({
     Quicksand_400Regular,
     Quicksand_600SemiBold,
@@ -197,31 +199,31 @@ const MomentsScreen = () => {
   }
 
   const renderMomentItem = ({ item }: { item: Moment }) => (
-    <View style={styles.momentItem}>
+    <View style={[styles.momentItem, { backgroundColor: colors.surface }]}>
       <View style={styles.momentHeader}>
         <Image source={{ uri: item.avatar }} style={styles.authorAvatar} />
         <View style={styles.momentMeta}>
-          <Text style={styles.authorName}>{item.author}</Text>
-          <Text style={styles.momentTime}>{item.time}</Text>
+          <Text style={[styles.authorName, { color: colors.text }]}>{item.author}</Text>
+          <Text style={[styles.momentTime, { color: colors.textSecondary }]}>{item.time}</Text>
         </View>
         {item.isOwn && (
           <TouchableOpacity style={styles.moreButton}>
-            <Ionicons name="ellipsis-horizontal" size={20} color="#999" />
+            <Ionicons name="ellipsis-horizontal" size={20} color={colors.textSecondary} />
           </TouchableOpacity>
         )}
       </View>
-      <Text style={styles.momentContent}>{item.content}</Text>
+      <Text style={[styles.momentContent, { color: colors.text }]}>{item.content}</Text>
       <View style={styles.momentFooter}>
         <TouchableOpacity 
-          style={[styles.interactionButton, item.isLiked && styles.likedButton]}
+          style={[styles.interactionButton, item.isLiked && styles.likedButton, { backgroundColor: item.isLiked ? colors.error + '20' : 'transparent' }]}
           onPress={() => handleLike(item.id)}
         >
           <Ionicons 
             name={item.isLiked ? "heart" : "heart-outline"} 
             size={20} 
-            color={item.isLiked ? '#ff4444' : '#666'} 
+            color={item.isLiked ? colors.error : colors.textSecondary} 
           />
-          <Text style={[styles.interactionText, item.isLiked && styles.likedText]}>
+          <Text style={[styles.interactionText, item.isLiked && styles.likedText, { color: item.isLiked ? colors.error : colors.textSecondary }]}>
             {item.likes}
           </Text>
         </TouchableOpacity>
@@ -229,40 +231,40 @@ const MomentsScreen = () => {
           style={styles.interactionButton}
           onPress={() => handleComment(item)}
         >
-          <Ionicons name="chatbubble-outline" size={20} color="#666" />
-          <Text style={styles.interactionText}>{item.comments}</Text>
+          <Ionicons name="chatbubble-outline" size={20} color={colors.textSecondary} />
+          <Text style={[styles.interactionText, { color: colors.textSecondary }]}>{item.comments}</Text>
         </TouchableOpacity>
         <TouchableOpacity 
           style={styles.interactionButton}
           onPress={() => handleShare(item)}
         >
-          <Ionicons name="share-outline" size={20} color="#666" />
-          <Text style={styles.interactionText}>Share</Text>
+          <Ionicons name="share-outline" size={20} color={colors.textSecondary} />
+          <Text style={[styles.interactionText, { color: colors.textSecondary }]}>Share</Text>
         </TouchableOpacity>
       </View>
     </View>
   );
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       {/* Header */}
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>Moments</Text>
+      <View style={[styles.header, { borderBottomColor: colors.border, backgroundColor: colors.surface }]}>
+        <Text style={[styles.headerTitle, { color: colors.text }]}>Moments</Text>
       </View>
 
       {/* Create Moment Input */}
-      <View style={styles.createMomentContainer}>
+      <View style={[styles.createMomentContainer, { borderBottomColor: colors.border, backgroundColor: colors.surface }]}>
         <TextInput
-          style={styles.createMomentInput}
+          style={[styles.createMomentInput, { backgroundColor: colors.background, borderColor: colors.border, color: colors.text }]}
           placeholder="Share a moment..."
-          placeholderTextColor="#999"
+          placeholderTextColor={colors.textSecondary}
           value={newMoment}
           onChangeText={setNewMoment}
           multiline
           maxLength={280}
         />
-        <TouchableOpacity style={[styles.postButton, newMoment.length > 0 && styles.postButtonActive]} onPress={handleCreateMoment}>
-          <Text style={[styles.postButtonText, newMoment.length > 0 && styles.postButtonTextActive]}>Post</Text>
+        <TouchableOpacity style={[styles.postButton, newMoment.length > 0 && styles.postButtonActive, { backgroundColor: newMoment.length > 0 ? colors.primary : colors.border }]} onPress={handleCreateMoment}>
+          <Text style={[styles.postButtonText, newMoment.length > 0 && styles.postButtonTextActive, { color: newMoment.length > 0 ? colors.text : colors.textSecondary }]}>Post</Text>
         </TouchableOpacity>
       </View>
 
@@ -288,12 +290,12 @@ const MomentsScreen = () => {
             activeOpacity={1} 
             onPress={() => setShowCommentsModal(false)}
           />
-          <View style={styles.commentsDrawer}>
-            <View style={styles.commentsHeader}>
+          <View style={[styles.commentsDrawer, { backgroundColor: colors.surface }]}>
+            <View style={[styles.commentsHeader, { borderBottomColor: colors.border }]}>
               <TouchableOpacity onPress={() => setShowCommentsModal(false)}>
-                <Ionicons name="close" size={24} color="#666" />
+                <Ionicons name="close" size={24} color={colors.textSecondary} />
               </TouchableOpacity>
-              <Text style={styles.commentsTitle}>Comments</Text>
+              <Text style={[styles.commentsTitle, { color: colors.text }]}>Comments</Text>
               <View style={{ width: 24 }} />
             </View>
 
@@ -302,29 +304,29 @@ const MomentsScreen = () => {
                 <View key={comment.id} style={styles.commentItem}>
                   <Image source={{ uri: comment.avatar }} style={styles.commentAvatar} />
                   <View style={styles.commentContent}>
-                    <Text style={styles.commentAuthor}>{comment.author}</Text>
-                    <Text style={styles.commentText}>{comment.content}</Text>
-                    <Text style={styles.commentTime}>{comment.time}</Text>
+                    <Text style={[styles.commentAuthor, { color: colors.text }]}>{comment.author}</Text>
+                    <Text style={[styles.commentText, { color: colors.text }]}>{comment.content}</Text>
+                    <Text style={[styles.commentTime, { color: colors.textSecondary }]}>{comment.time}</Text>
                   </View>
                 </View>
               ))}
             </ScrollView>
 
-            <View style={styles.commentInputContainer}>
+            <View style={[styles.commentInputContainer, { borderTopColor: colors.border, backgroundColor: colors.surface }]}>
               <TextInput
-                style={styles.commentInput}
+                style={[styles.commentInput, { borderColor: colors.border, color: colors.text, backgroundColor: colors.background }]}
                 placeholder="Add a comment..."
-                placeholderTextColor="#999"
+                placeholderTextColor={colors.textSecondary}
                 value={newComment}
                 onChangeText={setNewComment}
                 multiline
               />
               <TouchableOpacity 
-                style={[styles.commentSendButton, newComment.trim() && styles.commentSendButtonActive]}
+                style={[styles.commentSendButton, newComment.trim() && styles.commentSendButtonActive, { backgroundColor: newComment.trim() ? colors.primary : colors.border }]}
                 onPress={handlePostComment}
                 disabled={!newComment.trim()}
               >
-                <Ionicons name="send" size={20} color={newComment.trim() ? '#fff' : '#999'} />
+                <Ionicons name="send" size={20} color={newComment.trim() ? colors.text : colors.textSecondary} />
               </TouchableOpacity>
             </View>
           </View>
@@ -337,7 +339,6 @@ const MomentsScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f8f9fa',
     paddingTop: 30,
   },
   header: {
@@ -346,38 +347,32 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 16,
-    backgroundColor: '#fff',
+    paddingTop: 20,
     borderBottomWidth: 1,
-    borderBottomColor: '#e0e0e0',
+    borderBottomColor: 'rgba(0,0,0,0.1)',
   },
   headerTitle: {
     fontSize: 24,
     fontWeight: '700',
-    color: '#1B1B1B',
     fontFamily: 'Quicksand_700Bold',
   },
   createMomentContainer: {
-    backgroundColor: '#fff',
     paddingHorizontal: 20,
     paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
   },
   createMomentInput: {
-    backgroundColor: '#f8f9fa',
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderRadius: 24,
     fontSize: 16,
     fontFamily: 'Quicksand_400Regular',
     borderWidth: 1,
-    borderColor: '#e0e0e0',
     textAlignVertical: 'top',
     minHeight: 80,
     marginBottom: 12,
   },
   postButton: {
-    backgroundColor: '#e0e0e0',
     paddingHorizontal: 24,
     paddingVertical: 12,
     borderRadius: 24,
@@ -389,24 +384,20 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   postButtonActive: {
-    backgroundColor: '#FFC044',
-    shadowColor: '#FFC044',
+    shadowColor: '#000',
     shadowOpacity: 0.3,
   },
   postButtonText: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#999',
     fontFamily: 'Quicksand_600SemiBold',
   },
   postButtonTextActive: {
-    color: '#fff',
   },
   momentList: {
     flex: 1,
   },
   momentItem: {
-    backgroundColor: '#fff',
     marginHorizontal: 16,
     marginVertical: 8,
     borderRadius: 12,
@@ -434,12 +425,10 @@ const styles = StyleSheet.create({
   authorName: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#1B1B1B',
     fontFamily: 'Quicksand_600SemiBold',
   },
   momentTime: {
     fontSize: 12,
-    color: '#999',
     fontFamily: 'Quicksand_400Regular',
   },
   moreButton: {
@@ -447,11 +436,9 @@ const styles = StyleSheet.create({
   },
   moreText: {
     fontSize: 16,
-    color: '#999',
   },
   momentContent: {
     fontSize: 16,
-    color: '#1B1B1B',
     lineHeight: 22,
     marginBottom: 12,
     fontFamily: 'Quicksand_400Regular',
@@ -470,14 +457,11 @@ const styles = StyleSheet.create({
   },
   interactionText: {
     fontSize: 12,
-    color: '#666',
     fontFamily: 'Quicksand_400Regular',
   },
   likedButton: {
-    backgroundColor: '#ffe8e8',
   },
   likedText: {
-    color: '#ff4444',
   },
   commentsOverlay: {
     flex: 1,
@@ -492,7 +476,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.3)',
   },
   commentsDrawer: {
-    backgroundColor: '#fff',
     height: '50%',
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
@@ -510,12 +493,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#e0e0e0',
   },
   commentsTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#1B1B1B',
     fontFamily: 'Quicksand_600SemiBold',
   },
   commentsList: {
@@ -538,20 +519,17 @@ const styles = StyleSheet.create({
   commentAuthor: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#1B1B1B',
     marginBottom: 4,
     fontFamily: 'Quicksand_600SemiBold',
   },
   commentText: {
     fontSize: 14,
-    color: '#1B1B1B',
     lineHeight: 20,
     marginBottom: 4,
     fontFamily: 'Quicksand_400Regular',
   },
   commentTime: {
     fontSize: 12,
-    color: '#999',
     fontFamily: 'Quicksand_400Regular',
   },
   commentInputContainer: {
@@ -560,13 +538,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 16,
     borderTopWidth: 1,
-    borderTopColor: '#e0e0e0',
-    backgroundColor: '#fff',
   },
   commentInput: {
     flex: 1,
     borderWidth: 1,
-    borderColor: '#e0e0e0',
     borderRadius: 20,
     paddingHorizontal: 16,
     paddingVertical: 8,
@@ -579,12 +554,10 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#e0e0e0',
     alignItems: 'center',
     justifyContent: 'center',
   },
   commentSendButtonActive: {
-    backgroundColor: '#FFC044',
   },
 });
 
