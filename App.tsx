@@ -12,6 +12,11 @@ import AddFriendsScreen from './screens/AddFriendsScreen';
 import ChatScreen from './screens/ChatScreen';
 import CallScreen from './screens/CallScreen';
 import HiveScreen from './screens/HiveScreen';
+import ProfileScreen from './screens/ProfileScreen';
+import SettingsScreen from './screens/SettingsScreen';
+import BeeHiveProScreen from './screens/BeeHiveProScreen';
+import ReadmeScreen from './screens/ReadmeScreen';
+import UserProfileScreen from './screens/UserProfileScreen';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { StackParamList } from './types/navigation';
 
@@ -29,6 +34,11 @@ const AppNavigator = () => {
       <Stack.Screen name="Chat" component={ChatScreen} />
       <Stack.Screen name="Call" component={CallScreen} />
       <Stack.Screen name="HiveDetail" component={HiveScreen} />
+      <Stack.Screen name="Profile" component={ProfileScreen} />
+      <Stack.Screen name="Settings" component={SettingsScreen} />
+      <Stack.Screen name="BeeHivePro" component={BeeHiveProScreen} />
+      <Stack.Screen name="Readme" component={ReadmeScreen} />
+      <Stack.Screen name="UserProfile" component={UserProfileScreen} />
     </Stack.Navigator>
   );
 };

@@ -233,7 +233,12 @@ const ChatScreen = () => {
           <Ionicons name="arrow-back" size={24} color={colors.text} />
         </TouchableOpacity>
         <View style={styles.headerUserInfo}>
-          <Image source={{ uri: chatUser.avatar }} style={styles.headerAvatar} />
+          <TouchableOpacity onPress={() => {
+            console.log('Viewing profile:', chatUser.name);
+            navigation.navigate('UserProfile' as any, { userId: chatUser.id });
+          }}>
+            <Image source={{ uri: chatUser.avatar }} style={styles.headerAvatar} />
+          </TouchableOpacity>
           <View style={styles.headerText}>
             <Text style={[styles.headerName, { color: colors.text }]}>{chatUser.name}</Text>
             <Text style={[styles.headerStatus, { color: colors.textSecondary }]}>{chatUser.status}</Text>

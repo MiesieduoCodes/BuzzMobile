@@ -11,4 +11,8 @@ export type StackParamList = {
   // Add other screen names here as needed
   Register: undefined;
   Profile: undefined;
+  Settings: undefined;
+  BeeHivePro: undefined;
+  Readme: undefined;
+  UserProfile: { userId: string };
 };
