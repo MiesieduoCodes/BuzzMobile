@@ -152,7 +152,6 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 24,
     fontWeight: '700',
-    color: '#1B1B1B',
     fontFamily: 'Quicksand_700Bold',
   },
   newChatButton: {
@@ -167,7 +166,6 @@ const styles = StyleSheet.create({
       fontWeight: "900",
   },
   newChatText: {
-    color: '#fff',
     fontSize: 15,
     fontWeight: '600',
     fontFamily: 'Quicksand_600SemiBold',
@@ -175,17 +173,14 @@ const styles = StyleSheet.create({
   searchContainer: {
     paddingHorizontal: 20,
     paddingVertical: 12,
-    backgroundColor: '#f8f9fa',
   },
   searchInput: {
-    backgroundColor: '#fff',
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderRadius: 8,
     fontSize: 16,
     fontFamily: 'Quicksand_400Regular',
     borderWidth: 1,
-    borderColor: '#e0e0e0',
   },
   chatList: {
     flex: 1,
@@ -195,9 +190,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 12,
-    backgroundColor: '#fff',
     borderBottomWidth: 1,
-    borderBottomColor: '#f5f5f5',
   },
   avatar: {
     width: 48,
@@ -217,17 +210,14 @@ const styles = StyleSheet.create({
   chatName: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#1B1B1B',
     fontFamily: 'Quicksand_600SemiBold',
   },
   chatTime: {
     fontSize: 12,
-    color: '#999',
     fontFamily: 'Quicksand_400Regular',
   },
   lastMessage: {
     fontSize: 14,
-    color: '#666',
     fontFamily: 'Quicksand_400Regular',
   },
   unreadBadge: {

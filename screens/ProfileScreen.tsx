@@ -108,10 +108,10 @@ const ProfileScreen = () => {
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       {/* Header */}
-      <View style={[styles.header, { borderBottomColor: colors.border , backgroundColor: colors.surface}]}>
+      <View style={[styles.header, { borderBottomColor: colors.border, backgroundColor: colors.surface }]}>
         <Text style={[styles.headerTitle, { color: colors.text }]}>Profile</Text>
         <TouchableOpacity style={[styles.settingsButton, { backgroundColor: colors.surface }]}>
-          <Text style={styles.settingsText}>⚙️</Text>
+          <Text style={[styles.settingsText, { color: colors.text }]}>⚙️</Text>
         </TouchableOpacity>
       </View>
 
@@ -121,7 +121,7 @@ const ProfileScreen = () => {
           <View style={styles.avatarContainer}>
             <Image source={{ uri: user.avatar }} style={styles.avatar} />
             <TouchableOpacity style={[styles.changeAvatarButton, { backgroundColor: colors.primary }]}>
-              <Text style={styles.changeAvatarText}>Change</Text>
+              <Text style={[styles.changeAvatarText, { color: colors.text }]}>Change</Text>
             </TouchableOpacity>
           </View>
           
@@ -137,12 +137,12 @@ const ProfileScreen = () => {
           <Text style={[styles.sectionTitle, { color: colors.text }]}>Bee Stats</Text>
           <View style={styles.statsGrid}>
             <View style={styles.statItem}>
-              <Text style={styles.statNumber}>{user.beeLevel}</Text>
-              <Text style={styles.statLabel}>Bee Level</Text>
+              <Text style={[styles.statNumber, { color: colors.primary }]}>{user.beeLevel}</Text>
+              <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Bee Level</Text>
             </View>
             <View style={styles.statItem}>
-              <Text style={styles.statNumber}>{user.honeyCount}</Text>
-              <Text style={styles.statLabel}>Honey</Text>
+              <Text style={[styles.statNumber, { color: colors.primary }]}>{user.honeyCount}</Text>
+              <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Honey</Text>
             </View>
           </View>
         </View>
@@ -177,7 +177,7 @@ const ProfileScreen = () => {
           </TouchableOpacity>
           
           <TouchableOpacity style={[styles.menuItem, { borderBottomColor: colors.border }]} onPress={handleSignOut}>
-            <Text style={[styles.menuItemText, styles.signOutText]}>Sign Out</Text>
+            <Text style={[styles.menuItemText, styles.signOutText, { color: colors.error }]}>Sign Out</Text>
             <Text style={[styles.menuArrow, { color: colors.textSecondary }]}>›</Text>
           </TouchableOpacity>
         </View>
@@ -229,27 +229,27 @@ const ProfileScreen = () => {
         presentationStyle="pageSheet"
         onRequestClose={() => setShowPrivacyModal(false)}
       >
-        <View style={styles.modalContainer}>
-          <View style={styles.modalHeader}>
+        <View style={[styles.modalContainer, { backgroundColor: colors.background }]}>
+          <View style={[styles.modalHeader, { borderBottomColor: colors.border }]}>
             <TouchableOpacity onPress={() => setShowPrivacyModal(false)}>
-              <Text style={styles.modalCancelText}>Cancel</Text>
+              <Text style={[styles.modalCancelText, { color: colors.primary }]}>Cancel</Text>
             </TouchableOpacity>
-            <Text style={styles.modalTitle}>Privacy Settings</Text>
+            <Text style={[styles.modalTitle, { color: colors.text }]}>Privacy Settings</Text>
             <View style={{ width: 40 }} />
           </View>
           <View style={styles.modalContent}>
-            <Text style={styles.modalSectionTitle}>Privacy</Text>
-            <TouchableOpacity style={styles.modalMenuItem}>
-              <Text style={styles.modalMenuItemText}>Private Profile</Text>
-              <Text style={styles.modalMenuItemValue}>Off</Text>
+            <Text style={[styles.modalSectionTitle, { color: colors.text }]}>Privacy</Text>
+            <TouchableOpacity style={[styles.modalMenuItem, { borderBottomColor: colors.border }]}>
+              <Text style={[styles.modalMenuItemText, { color: colors.text }]}>Private Profile</Text>
+              <Text style={[styles.modalMenuItemValue, { color: colors.textSecondary }]}>Off</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.modalMenuItem}>
-              <Text style={styles.modalMenuItemText}>Show Activity Status</Text>
-              <Text style={styles.modalMenuItemValue}>On</Text>
+            <TouchableOpacity style={[styles.modalMenuItem, { borderBottomColor: colors.border }]}>
+              <Text style={[styles.modalMenuItemText, { color: colors.text }]}>Show Activity Status</Text>
+              <Text style={[styles.modalMenuItemValue, { color: colors.textSecondary }]}>On</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.modalMenuItem}>
-              <Text style={styles.modalMenuItemText}>Allow DMs from Everyone</Text>
-              <Text style={styles.modalMenuItemValue}>Friends Only</Text>
+            <TouchableOpacity style={[styles.modalMenuItem, { borderBottomColor: colors.border }]}>
+              <Text style={[styles.modalMenuItemText, { color: colors.text }]}>Allow DMs from Everyone</Text>
+              <Text style={[styles.modalMenuItemValue, { color: colors.textSecondary }]}>Friends Only</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -262,31 +262,31 @@ const ProfileScreen = () => {
         presentationStyle="pageSheet"
         onRequestClose={() => setShowNotificationsModal(false)}
       >
-        <View style={styles.modalContainer}>
-          <View style={styles.modalHeader}>
+        <View style={[styles.modalContainer, { backgroundColor: colors.background }]}>
+          <View style={[styles.modalHeader, { borderBottomColor: colors.border }]}>
             <TouchableOpacity onPress={() => setShowNotificationsModal(false)}>
-              <Text style={styles.modalCancelText}>Cancel</Text>
+              <Text style={[styles.modalCancelText, { color: colors.primary }]}>Cancel</Text>
             </TouchableOpacity>
-            <Text style={styles.modalTitle}>Notifications</Text>
+            <Text style={[styles.modalTitle, { color: colors.text }]}>Notifications</Text>
             <View style={{ width: 40 }} />
           </View>
           <View style={styles.modalContent}>
-            <Text style={styles.modalSectionTitle}>Notifications</Text>
-            <TouchableOpacity style={styles.modalMenuItem}>
-              <Text style={styles.modalMenuItemText}>Message Notifications</Text>
-              <Text style={styles.modalMenuItemValue}>On</Text>
+            <Text style={[styles.modalSectionTitle, { color: colors.text }]}>Notifications</Text>
+            <TouchableOpacity style={[styles.modalMenuItem, { borderBottomColor: colors.border }]}>
+              <Text style={[styles.modalMenuItemText, { color: colors.text }]}>Message Notifications</Text>
+              <Text style={[styles.modalMenuItemValue, { color: colors.textSecondary }]}>On</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.modalMenuItem}>
-              <Text style={styles.modalMenuItemText}>Vibe Notifications</Text>
-              <Text style={styles.modalMenuItemValue}>On</Text>
+            <TouchableOpacity style={[styles.modalMenuItem, { borderBottomColor: colors.border }]}>
+              <Text style={[styles.modalMenuItemText, { color: colors.text }]}>Vibe Notifications</Text>
+              <Text style={[styles.modalMenuItemValue, { color: colors.textSecondary }]}>On</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.modalMenuItem}>
-              <Text style={styles.modalMenuItemText}>Hive Notifications</Text>
-              <Text style={styles.modalMenuItemValue}>On</Text>
+            <TouchableOpacity style={[styles.modalMenuItem, { borderBottomColor: colors.border }]}>
+              <Text style={[styles.modalMenuItemText, { color: colors.text }]}>Hive Notifications</Text>
+              <Text style={[styles.modalMenuItemValue, { color: colors.textSecondary }]}>On</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.modalMenuItem}>
-              <Text style={styles.modalMenuItemText}>Moment Notifications</Text>
-              <Text style={styles.modalMenuItemValue}>Off</Text>
+            <TouchableOpacity style={[styles.modalMenuItem, { borderBottomColor: colors.border }]}>
+              <Text style={[styles.modalMenuItemText, { color: colors.text }]}>Moment Notifications</Text>
+              <Text style={[styles.modalMenuItemValue, { color: colors.textSecondary }]}>Off</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -299,16 +299,16 @@ const ProfileScreen = () => {
         presentationStyle="pageSheet"
         onRequestClose={() => setShowThemesModal(false)}
       >
-        <View style={styles.modalContainer}>
-          <View style={styles.modalHeader}>
+        <View style={[styles.modalContainer, { backgroundColor: colors.background }]}>
+          <View style={[styles.modalHeader, { borderBottomColor: colors.border }]}>
             <TouchableOpacity onPress={() => setShowThemesModal(false)}>
-              <Text style={styles.modalCancelText}>Cancel</Text>
+              <Text style={[styles.modalCancelText, { color: colors.primary }]}>Cancel</Text>
             </TouchableOpacity>
-            <Text style={styles.modalTitle}>Themes</Text>
+            <Text style={[styles.modalTitle, { color: colors.text }]}>Themes</Text>
             <View style={{ width: 40 }} />
           </View>
           <View style={styles.modalContent}>
-            <Text style={styles.modalSectionTitle}>Choose Theme</Text>
+            <Text style={[styles.modalSectionTitle, { color: colors.text }]}>Choose Theme</Text>
             <ScrollView showsVerticalScrollIndicator={false}>
               {allThemes.map((theme: Theme) => {
                 const isCurrent = currentTheme.id === theme.id;
@@ -321,7 +321,7 @@ const ProfileScreen = () => {
                     style={[
                       styles.themeOption,
                       isCurrent && styles.themeOptionActive,
-                      { borderColor: theme.colors.primary }
+                      { borderColor: theme.colors.primary, backgroundColor: colors.surface }
                     ]}
                     onPress={() => handleThemeSelect(theme)}
                     disabled={isLocked}
@@ -337,22 +337,22 @@ const ProfileScreen = () => {
                       </View>
                     </View>
                     <View style={styles.themeInfo}>
-                      <Text style={styles.themeName}>{theme.name}</Text>
+                      <Text style={[styles.themeName, { color: colors.text }]}>{theme.name}</Text>
                       <View style={styles.themeBadges}>
                         {isPremium && (
-                          <View style={[styles.badge, styles.premiumBadge]}>
-                            <Text style={styles.badgeText}>PRO</Text>
+                          <View style={[styles.badge, styles.premiumBadge, { backgroundColor: colors.warning }]}>
+                            <Text style={[styles.badgeText, { color: colors.text }]}>PRO</Text>
                           </View>
                         )}
                         {isCurrent && (
-                          <View style={[styles.badge, styles.activeBadge]}>
-                            <Text style={styles.badgeText}>ACTIVE</Text>
+                          <View style={[styles.badge, styles.activeBadge, { backgroundColor: colors.success }]}>
+                            <Text style={[styles.badgeText, { color: colors.text }]}>ACTIVE</Text>
                           </View>
                         )}
                       </View>
                       {isLocked && (
                         <View style={styles.lockOverlay}>
-                          <Ionicons name="lock-closed" size={16} color="#fff" />
+                          <Ionicons name="lock-closed" size={16} color={colors.text} />
                         </View>
                       )}
                     </View>
@@ -370,7 +370,6 @@ const ProfileScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f8f9fa',
     paddingTop: 30,
   },
   header: {
@@ -379,21 +378,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 16,
-    backgroundColor: '#fff',
     borderBottomWidth: 1,
-    borderBottomColor: '#e0e0e0',
   },
   headerTitle: {
     fontSize: 24,
     fontWeight: '700',
-    color: '#1B1B1B',
     fontFamily: 'Quicksand_700Bold',
   },
   settingsButton: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#f0f0f0',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -404,7 +399,6 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   profileSection: {
-    backgroundColor: '#fff',
     margin: 16,
     padding: 20,
     borderRadius: 12,
@@ -421,18 +415,16 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   changeAvatarButton: {
-    backgroundColor: '#FFB800',
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 20,
-    shadowColor: '#FFB800',
+    shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.2,
     shadowRadius: 4,
     elevation: 3,
   },
   changeAvatarText: {
-    color: '#fff',
     fontSize: 12,
     fontWeight: '600',
     fontFamily: 'Quicksand_600SemiBold',
@@ -443,25 +435,21 @@ const styles = StyleSheet.create({
   userName: {
     fontSize: 22,
     fontWeight: '700',
-    color: '#1B1B1B',
     marginBottom: 4,
     fontFamily: 'Quicksand_700Bold',
   },
   userHandle: {
     fontSize: 16,
-    color: '#666',
     marginBottom: 8,
     fontFamily: 'Quicksand_400Regular',
   },
   bio: {
     fontSize: 14,
-    color: '#666',
     textAlign: 'center',
     lineHeight: 20,
     fontFamily: 'Quicksand_400Regular',
   },
   statsSection: {
-    backgroundColor: '#fff',
     margin: 16,
     padding: 20,
     borderRadius: 12,
@@ -469,7 +457,6 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#1B1B1B',
     marginBottom: 16,
     fontFamily: 'Quicksand_600SemiBold',
   },
@@ -483,17 +470,14 @@ const styles = StyleSheet.create({
   statNumber: {
     fontSize: 24,
     fontWeight: '700',
-    color: '#FFB800',
     marginBottom: 4,
     fontFamily: 'Quicksand_700Bold',
   },
   statLabel: {
     fontSize: 12,
-    color: '#666',
     fontFamily: 'Quicksand_400Regular',
   },
   accountSection: {
-    backgroundColor: '#fff',
     margin: 16,
     padding: 20,
     borderRadius: 12,
@@ -504,16 +488,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
   },
   menuItemText: {
     fontSize: 16,
-    color: '#1B1B1B',
     fontFamily: 'Quicksand_400Regular',
   },
   menuArrow: {
     fontSize: 18,
-    color: '#ccc',
     fontFamily: 'Quicksand_400Regular',
   },
   signOutText: {
@@ -522,7 +503,6 @@ const styles = StyleSheet.create({
   // Modal styles
   modalContainer: {
     flex: 1,
-    backgroundColor: '#fff',
   },
   modalHeader: {
     flexDirection: 'row',
@@ -531,22 +511,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#e0e0e0',
   },
   modalCancelText: {
     fontSize: 16,
-    color: '#007AFF',
     fontFamily: 'Quicksand_600SemiBold',
   },
   modalTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#1B1B1B',
     fontFamily: 'Quicksand_600SemiBold',
   },
   modalSaveText: {
     fontSize: 16,
-    color: '#007AFF',
     fontFamily: 'Quicksand_600SemiBold',
   },
   modalContent: {
@@ -556,7 +532,6 @@ const styles = StyleSheet.create({
   modalSectionTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#666',
     marginBottom: 16,
     fontFamily: 'Quicksand_600SemiBold',
   },
@@ -566,16 +541,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
   },
   modalMenuItemText: {
     fontSize: 16,
-    color: '#1B1B1B',
     fontFamily: 'Quicksand_400Regular',
   },
   modalMenuItemValue: {
     fontSize: 16,
-    color: '#666',
     fontFamily: 'Quicksand_400Regular',
   },
   // Theme styles
@@ -584,10 +556,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
-    backgroundColor: '#fff',
     borderWidth: 2,
-    borderColor: 'transparent',
     borderRadius: 8,
     marginBottom: 8,
   },
@@ -633,7 +602,6 @@ const styles = StyleSheet.create({
   themeName: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#1B1B1B',
     fontFamily: 'Quicksand_600SemiBold',
   },
   themeBadges: {
@@ -646,13 +614,10 @@ const styles = StyleSheet.create({
     marginLeft: 4,
   },
   premiumBadge: {
-    backgroundColor: '#FFB800',
   },
   activeBadge: {
-    backgroundColor: '#4CAF50',
   },
   badgeText: {
-    color: '#fff',
     fontSize: 10,
     fontWeight: '600',
     fontFamily: 'Quicksand_600SemiBold',

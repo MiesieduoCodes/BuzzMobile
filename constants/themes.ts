@@ -105,7 +105,7 @@ export const freeThemes: Theme[] = [
     name: 'Forest Green',
     category: 'free',
     colors: {
-      primary: '#4CAF50',
+      primary: '#62bb65ff',
       secondary: '#388E3C',
       accent: '#2E7D32',
       background: '#F1F8E9',

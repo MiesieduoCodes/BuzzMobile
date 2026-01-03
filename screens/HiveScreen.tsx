@@ -4,6 +4,7 @@ import { useNavigation, NavigationProp, useRoute, RouteProp } from '@react-navig
 import { StackParamList } from '../types/navigation';
 import { useFonts } from 'expo-font';
 import { Quicksand_400Regular, Quicksand_600SemiBold, Quicksand_700Bold } from '@expo-google-fonts/quicksand';
+import { useTheme } from '../contexts/ThemeContext';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 interface HiveMember {
@@ -44,6 +45,7 @@ type HiveScreenRouteProp = RouteProp<StackParamList, 'HiveDetail'>;
 const HiveScreen = () => {
   const navigation = useNavigation<NavigationProp<StackParamList>>();
   const route = useRoute<HiveScreenRouteProp>();
+  const { colors } = useTheme();
   const [fontsLoaded] = useFonts({
     Quicksand_400Regular,
     Quicksand_600SemiBold,
@@ -229,7 +231,7 @@ const HiveScreen = () => {
               <Ionicons 
                 name={isPlaying === item.id ? "pause" : "play"} 
                 size={16} 
-                color={item.sender === 'You' ? '#fff' : '#FF8C00'} 
+                color={item.sender === 'You' ? '#fff' : colors.primary} 
               />
               <View style={styles.voiceWave}>
                 {[1, 2, 3, 4, 5].map((index) => (
@@ -243,7 +245,7 @@ const HiveScreen = () => {
                           : 6,
                         backgroundColor: item.sender === 'You' 
                           ? 'rgba(255, 255, 255, 0.7)' 
-                          : '#FF8C00'
+                          : colors.primary
                       }
                     ]}
                   />
@@ -300,11 +302,11 @@ const HiveScreen = () => {
   );
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       {/* Header */}
-      <View style={styles.header}>
+      <View style={[styles.header, { borderBottomColor: colors.border, backgroundColor: colors.surface }]}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={24} color="#FF8C00" />
+          <Ionicons name="arrow-back" size={24} color={colors.primary} />
         </TouchableOpacity>
         <View style={styles.headerInfo}>
           <View style={styles.hiveAvatarContainer}>
@@ -312,35 +314,35 @@ const HiveScreen = () => {
             <View style={styles.energyRing} />
           </View>
           <View style={styles.headerText}>
-            <Text style={styles.headerName}>{hive.name}</Text>
+            <Text style={[styles.headerName, { color: colors.text }]}>{hive.name}</Text>
             <View style={styles.headerStats}>
-              <Text style={styles.headerMembers}>{hive.memberCount} 🐝</Text>
-              <Text style={styles.headerEnergy}>⚡ {hive.energy}</Text>
+              <Text style={[styles.headerMembers, { color: colors.textSecondary }]}>{hive.memberCount} 🐝</Text>
+              <Text style={[styles.headerEnergy, { color: colors.textSecondary }]}>⚡ {hive.energy}</Text>
             </View>
           </View>
         </View>
         <TouchableOpacity style={styles.menuButton} onPress={() => setShowMenuModal(true)}>
-          <Ionicons name="ellipsis-vertical" size={24} color="#FF8C00" />
+          <Ionicons name="ellipsis-vertical" size={24} color={colors.primary} />
         </TouchableOpacity>
       </View>
 
       {/* Hive Banner */}
-      <View style={styles.hiveBanner}>
+      <View style={[styles.hiveBanner, { backgroundColor: colors.surface }]}>
         <View style={styles.bannerContent}>
-          <Text style={styles.bannerTitle}>Community Energy</Text>
+          <Text style={[styles.bannerTitle, { color: colors.text }]}>Community Energy</Text>
           <View style={styles.energyContainer}>
-            <View style={styles.energyBar}>
-              <View style={[styles.energyFill, { width: `${(hive.energy / hive.maxEnergy) * 100}%` }]} />
+            <View style={[styles.energyBar, { backgroundColor: colors.border }]}>
+              <View style={[styles.energyFill, { width: `${(hive.energy / hive.maxEnergy) * 100}%`, backgroundColor: colors.primary }]} />
               <View style={styles.energyGlow} />
             </View>
-            <Text style={styles.energyPercentage}>{Math.round((hive.energy / hive.maxEnergy) * 100)}%</Text>
+            <Text style={[styles.energyPercentage, { color: colors.textSecondary }]}>{Math.round((hive.energy / hive.maxEnergy) * 100)}%</Text>
           </View>
         </View>
         <View style={styles.privacyBadge}>
           <Ionicons 
             name={hive.isPrivate ? "lock-closed" : "globe"} 
             size={20} 
-            color={hive.isPrivate ? "#FF6B35" : "#4CAF50"} 
+            color={hive.isPrivate ? colors.warning : colors.success} 
           />
         </View>
       </View>
@@ -354,7 +356,7 @@ const HiveScreen = () => {
           <Ionicons 
             name="chatbubble-ellipses" 
             size={20} 
-            color={activeTab === 'messages' ? '#FF8C00' : '#999'} 
+            color={activeTab === 'messages' ? colors.primary : colors.textSecondary} 
           />
           <Text style={[styles.tabButtonText, activeTab === 'messages' && styles.activeTabText]}>Buzz</Text>
         </TouchableOpacity>
@@ -365,7 +367,7 @@ const HiveScreen = () => {
           <Ionicons 
             name="people" 
             size={20} 
-            color={activeTab === 'members' ? '#FF8C00' : '#999'} 
+            color={activeTab === 'members' ? colors.primary : colors.textSecondary} 
           />
           <Text style={[styles.tabButtonText, activeTab === 'members' && styles.activeTabText]}>Swarm</Text>
         </TouchableOpacity>
@@ -376,7 +378,7 @@ const HiveScreen = () => {
           <Ionicons 
             name="information-circle" 
             size={20} 
-            color={activeTab === 'info' ? '#FF8C00' : '#999'} 
+            color={activeTab === 'info' ? colors.primary : colors.textSecondary} 
           />
           <Text style={[styles.tabButtonText, activeTab === 'info' && styles.activeTabText]}>Hive</Text>
         </TouchableOpacity>
@@ -401,19 +403,19 @@ const HiveScreen = () => {
             >
               <View style={styles.inputArea}>
                 <TouchableOpacity style={styles.attachButton}>
-                  <Ionicons name="attach" size={24} color="#999" />
+                  <Ionicons name="attach" size={24} color={colors.textSecondary} />
                 </TouchableOpacity>
                 <TextInput
                   style={styles.textInput}
                   placeholder="Buzz the hive..."
-                  placeholderTextColor="#999"
+                  placeholderTextColor={colors.textSecondary}
                   value={newMessage}
                   onChangeText={setNewMessage}
                   multiline
                   maxLength={500}
                 />
                 <TouchableOpacity style={styles.vibeButton}>
-                  <Ionicons name="happy" size={24} color="#FF8C00" />
+                  <Ionicons name="happy" size={24} color={colors.primary} />
                 </TouchableOpacity>
                 <TouchableOpacity 
                   style={[
@@ -428,10 +430,10 @@ const HiveScreen = () => {
                     size={20} 
                     color={
                       newMessage.trim() 
-                        ? '#fff' 
+                        ? colors.text 
                         : isRecording 
-                          ? '#ff4444' 
-                          : '#999'
+                          ? colors.error 
+                          : colors.textSecondary
                     } 
                   />
                 </TouchableOpacity>
@@ -491,30 +493,30 @@ const HiveScreen = () => {
 
           <ScrollView style={styles.modalContent}>
             <TouchableOpacity style={styles.menuOption} onPress={handleMuteNotifications}>
-              <Ionicons name="notifications-off" size={24} color="#666" />
+              <Ionicons name="notifications-off" size={24} color={colors.textSecondary} />
               <View style={styles.menuOptionText}>
                 <Text style={styles.menuOptionTitle}>Mute Notifications</Text>
                 <Text style={styles.menuOptionSubtext}>Stop receiving notifications</Text>
               </View>
-              <Ionicons name="chevron-forward" size={20} color="#ccc" />
+              <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
             </TouchableOpacity>
 
             <TouchableOpacity style={styles.menuOption} onPress={handleClearConversation}>
-              <Ionicons name="trash" size={24} color="#ff4444" />
+              <Ionicons name="trash" size={24} color={colors.error} />
               <View style={styles.menuOptionText}>
                 <Text style={[styles.menuOptionTitle, styles.dangerText]}>Clear Conversation</Text>
                 <Text style={styles.menuOptionSubtext}>Delete all messages permanently</Text>
               </View>
-              <Ionicons name="chevron-forward" size={20} color="#ccc" />
+              <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
             </TouchableOpacity>
 
             <TouchableOpacity style={styles.menuOption} onPress={handleLeaveHive}>
-              <Ionicons name="exit" size={24} color="#ff4444" />
+              <Ionicons name="exit" size={24} color={colors.error} />
               <View style={styles.menuOptionText}>
                 <Text style={[styles.menuOptionTitle, styles.dangerText]}>Leave Hive</Text>
                 <Text style={styles.menuOptionSubtext}>Leave this community permanently</Text>
               </View>
-              <Ionicons name="chevron-forward" size={20} color="#ccc" />
+              <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
             </TouchableOpacity>
 
             <View style={styles.menuSection}>
@@ -545,16 +547,13 @@ const HiveScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff9f0', // Light orange background
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: '#fff',
     borderBottomWidth: 2,
-    borderBottomColor: '#FF8C00',
     paddingTop: 44,
   },
   headerInfo: {
@@ -578,9 +577,7 @@ const styles = StyleSheet.create({
     width: 12,
     height: 12,
     borderRadius: 6,
-    backgroundColor: '#FF8C00',
     borderWidth: 2,
-    borderColor: '#fff',
   },
   headerText: {
     marginLeft: 12,
@@ -588,7 +585,6 @@ const styles = StyleSheet.create({
   headerName: {
     fontSize: 20,
     fontWeight: '700',
-    color: '#1B1B1B',
     fontFamily: 'Quicksand_700Bold',
   },
   headerStats: {
@@ -597,13 +593,11 @@ const styles = StyleSheet.create({
   },
   headerMembers: {
     fontSize: 12,
-    color: '#FF8C00',
     fontWeight: '600',
     fontFamily: 'Quicksand_600SemiBold',
   },
   headerEnergy: {
     fontSize: 12,
-    color: '#FF6B35',
     fontWeight: '600',
     fontFamily: 'Quicksand_600SemiBold',
   },
@@ -616,14 +610,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 16,
-    backgroundColor: '#FF8C00',
   },
   bannerContent: {
     flex: 1,
   },
   bannerTitle: {
     fontSize: 14,
-    color: 'rgba(255, 255, 255, 0.8)',
     marginBottom: 8,
     fontFamily: 'Quicksand_600SemiBold',
   },
@@ -632,16 +624,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   energyBar: {
-    width: 120,
+    flex: 1,
     height: 8,
-    backgroundColor: 'rgba(255, 255, 255, 0.3)',
     borderRadius: 4,
-    marginRight: 12,
-    position: 'relative',
+    overflow: 'hidden',
   },
   energyFill: {
     height: '100%',
-    backgroundColor: '#fff',
     borderRadius: 4,
   },
   energyGlow: {
@@ -650,28 +639,23 @@ const styles = StyleSheet.create({
     left: -2,
     right: -2,
     bottom: -2,
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
     borderRadius: 6,
   },
   energyPercentage: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#fff',
     fontFamily: 'Quicksand_700Bold',
   },
   privacyBadge: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   tabNavigation: {
     flexDirection: 'row',
-    backgroundColor: '#fff',
     borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
   },
   tabButton: {
     flex: 1,
@@ -679,18 +663,37 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
   },
+  modalContent: {
+    flex: 1,
+    padding: 16,
+  },
+  inputSection: {
+    marginBottom: 24,
+  },
+  inputLabel: {
+    fontSize: 16,
+    fontWeight: '600',
+    marginBottom: 8,
+    fontFamily: 'Quicksand_600SemiBold',
+  },
+  modalTextInput: {
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    fontSize: 16,
+    fontFamily: 'Quicksand_400Regular',
+    maxHeight: 100,
+  },
   activeTab: {
     borderBottomWidth: 3,
-    borderBottomColor: '#FF8C00',
   },
   tabButtonText: {
     fontSize: 12,
-    color: '#999',
     fontWeight: '600',
     fontFamily: 'Quicksand_600SemiBold',
   },
   activeTabText: {
-    color: '#FF8C00',
   },
   tabContent: {
     flex: 1,
@@ -711,7 +714,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    marginHorizontal: 8,
+    marginRight: 8,
   },
   messageBubble: {
     paddingHorizontal: 16,
@@ -720,35 +723,16 @@ const styles = StyleSheet.create({
     maxWidth: '100%',
   },
   myBubble: {
-    backgroundColor: '#FF8C00',
+    marginLeft: 8,
   },
   otherBubble: {
-    backgroundColor: '#fff',
     borderWidth: 1,
-    borderColor: '#e0e0e0',
   },
-  messageText: {
-    fontSize: 16,
-    lineHeight: 20,
-    fontFamily: 'Quicksand_400Regular',
-  },
-  myMessageText: {
-    color: '#fff',
-  },
-  otherMessageText: {
-    color: '#1B1B1B',
-  },
-  messageTime: {
-    fontSize: 11,
-    marginTop: 4,
-    fontFamily: 'Quicksand_400Regular',
-  },
-  myMessageTime: {
-    color: 'rgba(255, 255, 255, 0.7)',
-    textAlign: 'right',
-  },
-  otherMessageTime: {
-    color: '#999',
+  senderName: {
+    fontSize: 12,
+    fontWeight: '600',
+    marginBottom: 4,
+    fontFamily: 'Quicksand_600SemiBold',
   },
   voiceMessageContainer: {
     flexDirection: 'row',
@@ -769,7 +753,6 @@ const styles = StyleSheet.create({
   },
   voiceBar: {
     width: 2,
-    backgroundColor: '#FF8C00',
     borderRadius: 1,
     marginHorizontal: 0.5,
   },
@@ -781,7 +764,52 @@ const styles = StyleSheet.create({
     color: 'rgba(255, 255, 255, 0.8)',
   },
   otherVoiceDuration: {
-    color: '#FF8C00',
+  },
+  messageTime: {
+    fontSize: 11,
+    marginTop: 4,
+    fontFamily: 'Quicksand_400Regular',
+  },
+  myMessageTime: {
+    color: 'rgba(255, 255, 255, 0.7)',
+    textAlign: 'right',
+  },
+  otherMessageTime: {
+  },
+  vibeMessage: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    borderRadius: 20,
+  },
+  vibeText: {
+    fontSize: 14,
+    fontWeight: '600',
+    fontFamily: 'Quicksand_600SemiBold',
+  },
+  vibeIndicator: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    marginLeft: 8,
+  },
+  messageText: {
+    fontSize: 14,
+    lineHeight: 20,
+    fontFamily: 'Quicksand_400Regular',
+  },
+  myMessageText: {
+    color: '#fff',
+  },
+  otherMessageText: {
+  },
+  memberContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
   },
   messagesWrapper: {
     flex: 1,
@@ -794,14 +822,19 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     flexGrow: 1,
   },
+  membersList: {
+    flex: 1,
+  },
+  membersContent: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    flexGrow: 1,
+  },
   inputArea: {
     flexDirection: 'row',
     alignItems: 'flex-end',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: '#fff',
-    borderTopWidth: 1,
-    borderTopColor: '#e0e0e0',
   },
   attachButton: {
     padding: 8,
@@ -810,14 +843,12 @@ const styles = StyleSheet.create({
   textInput: {
     flex: 1,
     borderWidth: 1,
-    borderColor: '#e0e0e0',
     borderRadius: 20,
     paddingHorizontal: 16,
     paddingVertical: 10,
     fontSize: 16,
     fontFamily: 'Quicksand_400Regular',
     maxHeight: 100,
-    backgroundColor: '#f8f9fa',
   },
   vibeButton: {
     padding: 8,
@@ -832,69 +863,26 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   sendButtonActive: {
-    backgroundColor: '#FF8C00',
   },
   sendButtonInactive: {
-    backgroundColor: '#f0f0f0',
   },
   recordingButton: {
-    backgroundColor: '#ff4444',
   },
   messageContent: {
     flex: 1,
   },
   messageHeader: {
     flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 4,
-  },
-  senderName: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#666',
-    marginBottom: 4,
-    fontFamily: 'Quicksand_600SemiBold',
-  },
-  vibeMessage: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#fff3e0',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 16,
-    alignSelf: 'flex-start',
-  },
-  vibeText: {
-    fontSize: 14,
-    color: '#FF8C00',
-    fontWeight: '600',
-    marginRight: 8,
-    fontFamily: 'Quicksand_600SemiBold',
-  },
-  vibeIndicator: {
-    width: 8,
-    height: 8,
-    backgroundColor: '#FF6B35',
-    borderRadius: 4,
-  },
-  membersList: {
-    flex: 1,
-  },
-  membersContent: {
     paddingHorizontal: 16,
-    paddingVertical: 8,
-  },
-  memberContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 12,
+    paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
   },
   memberAvatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     marginRight: 12,
   },
   memberInfo: {
@@ -903,56 +891,46 @@ const styles = StyleSheet.create({
   memberName: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#1B1B1B',
     marginBottom: 2,
     fontFamily: 'Quicksand_600SemiBold',
   },
   memberRole: {
     fontSize: 12,
-    color: '#666',
     marginBottom: 2,
     fontFamily: 'Quicksand_400Regular',
   },
   memberJoined: {
     fontSize: 11,
-    color: '#999',
     fontFamily: 'Quicksand_400Regular',
   },
   adminBadge: {
-    backgroundColor: '#FF8C00',
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 12,
   },
   adminBadgeText: {
     fontSize: 10,
-    color: '#fff',
     fontWeight: '600',
     fontFamily: 'Quicksand_600SemiBold',
   },
   infoContainer: {
     flex: 1,
     padding: 16,
-    backgroundColor: '#fff9f0',
   },
   infoCard: {
-    backgroundColor: '#fff',
     padding: 20,
     borderRadius: 12,
     marginBottom: 16,
     borderLeftWidth: 4,
-    borderLeftColor: '#FF8C00',
   },
   infoTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#1B1B1B',
     marginBottom: 8,
     fontFamily: 'Quicksand_600SemiBold',
   },
   infoDescription: {
     fontSize: 14,
-    color: '#666',
     lineHeight: 20,
     fontFamily: 'Quicksand_400Regular',
   },
@@ -963,48 +941,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#e0e0e0',
     paddingTop: 44,
   },
   modalCancel: {
     fontSize: 16,
-    color: '#666',
     fontFamily: 'Quicksand_400Regular',
   },
   modalTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#1B1B1B',
     fontFamily: 'Quicksand_600SemiBold',
   },
   modalCreate: {
     fontSize: 16,
-    color: '#FF8C00',
     fontWeight: '600',
     fontFamily: 'Quicksand_600SemiBold',
-  },
-  modalContent: {
-    flex: 1,
-    padding: 16,
-  },
-  inputSection: {
-    marginBottom: 24,
-  },
-  inputLabel: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#1B1B1B',
-    marginBottom: 8,
-    fontFamily: 'Quicksand_600SemiBold',
-  },
-  modalTextInput: {
-    borderWidth: 1,
-    borderColor: '#e0e0e0',
-    borderRadius: 8,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    fontSize: 16,
-    fontFamily: 'Quicksand_400Regular',
   },
   textArea: {
     height: 80,
@@ -1018,34 +969,30 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 16,
     borderWidth: 1,
-    borderColor: '#e0e0e0',
     borderRadius: 8,
   },
   selectedPrivacy: {
-    borderColor: '#FF8C00',
-    backgroundColor: '#fff9f0',
+    borderWidth: 1,
+    borderRadius: 8,
   },
   privacyOptionText: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#1B1B1B',
     marginLeft: 12,
     fontFamily: 'Quicksand_600SemiBold',
   },
   privacyOptionSubtext: {
     fontSize: 12,
-    color: '#666',
     marginLeft: 12,
     fontFamily: 'Quicksand_400Regular',
   },
   infoSubtext: {
     fontSize: 12,
-    color: '#999',
     fontFamily: 'Quicksand_400Regular',
   },
   modalContainer: {
     flex: 1,
-    backgroundColor: '#fff',
+    padding: 16,
   },
   modalHeader: {
     flexDirection: 'row',
@@ -1054,16 +1001,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#e0e0e0',
   },
   menuOption: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 16,
-    backgroundColor: '#fff',
     borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
   },
   menuOptionText: {
     flex: 1,
@@ -1072,28 +1016,23 @@ const styles = StyleSheet.create({
   menuOptionTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#1B1B1B',
     fontFamily: 'Quicksand_600SemiBold',
   },
   menuOptionSubtext: {
     fontSize: 12,
-    color: '#666',
     marginTop: 2,
     fontFamily: 'Quicksand_400Regular',
   },
   dangerText: {
-    color: '#ff4444',
   },
   menuSection: {
     paddingHorizontal: 20,
     paddingVertical: 12,
-    backgroundColor: '#f8f9fa',
     marginTop: 8,
   },
   menuSectionTitle: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#666',
     fontFamily: 'Quicksand_600SemiBold',
   },
   menuInfo: {
@@ -1102,19 +1041,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 16,
-    backgroundColor: '#fff',
     borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
   },
   menuInfoLabel: {
     fontSize: 16,
-    color: '#666',
     fontFamily: 'Quicksand_400Regular',
   },
   menuInfoValue: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#1B1B1B',
     fontFamily: 'Quicksand_600SemiBold',
   },
 });

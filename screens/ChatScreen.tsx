@@ -313,16 +313,13 @@ const ChatScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f8f9fa',
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: '#fff',
     borderBottomWidth: 1,
-    borderBottomColor: '#e0e0e0',
     paddingTop: 44, // Status bar height
   },
   headerUserInfo: {
@@ -342,12 +339,10 @@ const styles = StyleSheet.create({
   headerName: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#1B1B1B',
     fontFamily: 'Quicksand_600SemiBold',
   },
   headerStatus: {
     fontSize: 12,
-    color: '#4CAF50',
     fontFamily: 'Quicksand_400Regular',
   },
   headerButton: {
@@ -369,7 +364,6 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: '#fff',
   },
   messageContainer: {
     flexDirection: 'row',
@@ -396,13 +390,11 @@ const styles = StyleSheet.create({
     maxWidth: '100%',
   },
   myBubble: {
-    backgroundColor: '#FFB800',
     marginLeft: 8,
   },
   otherBubble: {
-    backgroundColor: '#fff',
     borderWidth: 1,
-    borderColor: '#e0e0e0',
+    maxWidth: '100%',
   },
   messageText: {
     fontSize: 16,
@@ -410,10 +402,8 @@ const styles = StyleSheet.create({
     fontFamily: 'Quicksand_400Regular',
   },
   myMessageText: {
-    color: '#fff',
   },
   otherMessageText: {
-    color: '#1B1B1B',
   },
   messageTime: {
     fontSize: 11,
@@ -425,16 +415,13 @@ const styles = StyleSheet.create({
     textAlign: 'right',
   },
   otherMessageTime: {
-    color: '#999',
   },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'flex-end',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: '#fff',
     borderTopWidth: 1,
-    borderTopColor: '#e0e0e0',
   },
   attachButton: {
     padding: 8,
@@ -443,14 +430,12 @@ const styles = StyleSheet.create({
   textInput: {
     flex: 1,
     borderWidth: 1,
-    borderColor: '#e0e0e0',
     borderRadius: 20,
     paddingHorizontal: 16,
     paddingVertical: 10,
     fontSize: 16,
     fontFamily: 'Quicksand_400Regular',
     maxHeight: 100,
-    backgroundColor: '#f8f9fa',
   },
   vibeButton: {
     padding: 8,
@@ -465,13 +450,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   sendButtonActive: {
-    backgroundColor: '#FFB800',
   },
   sendButtonInactive: {
-    backgroundColor: '#f0f0f0',
   },
   recordingButton: {
-    backgroundColor: '#ff4444',
   },
   voiceMessageContainer: {
     flexDirection: 'row',

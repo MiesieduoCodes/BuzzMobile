@@ -44,15 +44,11 @@ export const useThemeStore = create<ThemeStore>()(
         currentThemeId: state.currentTheme.id,
         isPremiumUser: state.isPremiumUser,
       }),
-      onRehydrateStorage: (state) => {
-        const storedState = state as any;
-        if (storedState?.currentThemeId) {
-          const theme = allThemes.find((t: Theme) => t.id === storedState.currentThemeId);
-          if (theme) {
-            return { currentTheme: theme, isPremiumUser: storedState.isPremiumUser || false };
-          }
-        }
-        return { currentTheme: defaultTheme, isPremiumUser: false };
+      onRehydrateStorage: () => undefined => {
+        return (state?: { currentThemeId: string; isPremiumUser: boolean }, error?: unknown) => {
+          // Rehydration will be handled by the store's default values
+          // No need to manually set state here
+        };
       },
     }
   )

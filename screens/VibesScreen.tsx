@@ -252,14 +252,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 16,
-    backgroundColor: '#fff',
     borderBottomWidth: 1,
-    borderBottomColor: '#e0e0e0',
   },
   headerTitle: {
     fontSize: 24,
     fontWeight: '700',
-    color: '#1B1B1B',
     fontFamily: 'Quicksand_700Bold',
   },
   createVibeButton: {
@@ -274,7 +271,6 @@ const styles = StyleSheet.create({
     fontWeight: "900",
   },
   friendSection: {
-    backgroundColor: '#fff',
     marginHorizontal: 19,
     marginVertical: 8,
     borderRadius: 16,
@@ -289,7 +285,6 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#1B1B1B',
     marginBottom: 12,
     fontFamily: 'Quicksand_600SemiBold',
     paddingHorizontal: 20,
@@ -303,13 +298,11 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 12,
     borderRadius: 12,
-    backgroundColor: '#f8f9fa',
     borderWidth: 2,
     borderColor: 'transparent',
     minWidth: 80,
   },
   friendCardSelected: {
-    backgroundColor: '#fff9f0',
     borderColor: '#FFB800',
   },
   friendAvatar: {
@@ -321,7 +314,6 @@ const styles = StyleSheet.create({
   friendName: {
     fontSize: 12,
     fontWeight: '500',
-    color: '#1B1B1B',
     textAlign: 'center',
     fontFamily: 'Quicksand_500Medium',
   },
