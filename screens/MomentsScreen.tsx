@@ -1,14 +1,16 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, Image, TextInput, Modal, ScrollView, Alert, Share } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, Image, TextInput, ScrollView, Alert, Share, StatusBar } from 'react-native';
 import { useNavigation, NavigationProp } from '@react-navigation/native';
 import { StackParamList } from '../types/navigation';
 import { useFonts } from 'expo-font';
 import { Quicksand_400Regular, Quicksand_600SemiBold, Quicksand_700Bold } from '@expo-google-fonts/quicksand';
 import { useTheme } from '../contexts/ThemeContext';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import ChirpsDrawer from '../components/ChirpsDrawer';
 
 interface Comment {
   id: string;
+  authorId: string;
   author: string;
   avatar: string;
   content: string;
@@ -17,6 +19,7 @@ interface Comment {
 
 interface Moment {
   id: string;
+  authorId: string;
   author: string;
   avatar: string;
   content: string;
@@ -41,21 +44,23 @@ const MomentsScreen = () => {
   const [moments, setMoments] = useState<Moment[]>([
     {
       id: '1',
+      authorId: 'sarah',
       author: 'Sarah Johnson',
       avatar: 'https://i.pravatar.cc/150?img=1',
       content: 'Beautiful sunset at the beach today! Nature never fails to amaze me 🌅',
       time: '2 hours ago',
       likes: 24,
-      comments: 5,
+      comments: 2,
       isLiked: false,
       isOwn: false,
       commentsList: [
-        { id: 'c1', author: 'Mike Chen', avatar: 'https://i.pravatar.cc/150?img=3', content: 'Absolutely stunning! 🌅', time: '1 hour ago' },
-        { id: 'c2', author: 'Emma Davis', avatar: 'https://i.pravatar.cc/150?img=4', content: 'Where was this taken?', time: '45 min ago' },
+        { id: 'c1', authorId: 'mike', author: 'Mike Chen', avatar: 'https://i.pravatar.cc/150?img=3', content: 'Absolutely stunning! 🌅', time: '1 hour ago' },
+        { id: 'c2', authorId: 'emma', author: 'Emma Davis', avatar: 'https://i.pravatar.cc/150?img=4', content: 'Where was this taken?', time: '45 min ago' },
       ],
     },
     {
       id: '2',
+      authorId: 'you',
       author: 'You',
       avatar: 'https://i.pravatar.cc/150?img=currentuser',
       content: 'Finally finished my project! Hard work pays off 🎯',
@@ -65,11 +70,13 @@ const MomentsScreen = () => {
       isLiked: true,
       isOwn: true,
       commentsList: [
-        { id: 'c3', author: 'Alex Kim', avatar: 'https://i.pravatar.cc/150?img=5', content: 'Congratulations! 🎉', time: '3 hours ago' },
+        { id: 'c3', authorId: 'alex', author: 'Alex Kim', avatar: 'https://i.pravatar.cc/150?img=5', content: 'Congratulations! 🎉', time: '3 hours ago' },
+        { id: 'c4', authorId: 'sarah', author: 'Sarah Johnson', avatar: 'https://i.pravatar.cc/150?img=1', content: 'Sunday vibes! ☕', time: '2 hours ago' },
       ],
     },
     {
       id: '3',
+      authorId: 'mike',
       author: 'Mike Chen',
       avatar: 'https://i.pravatar.cc/150?img=3',
       content: 'Coffee and code - perfect Sunday morning ☕💻',
@@ -79,26 +86,29 @@ const MomentsScreen = () => {
       isLiked: false,
       isOwn: false,
       commentsList: [
-        { id: 'c4', author: 'Sarah Johnson', avatar: 'https://i.pravatar.cc/150?img=1', content: 'Sunday vibes! ☕', time: '5 hours ago' },
-        { id: 'c5', author: 'Emma Davis', avatar: 'https://i.pravatar.cc/150?img=4', content: 'What are you working on?', time: '4 hours ago' },
+        { id: 'c4', authorId: 'sarah', author: 'Sarah Johnson', avatar: 'https://i.pravatar.cc/150?img=1', content: 'Sunday vibes! ☕', time: '5 hours ago' },
+        { id: 'c5', authorId: 'emma', author: 'Emma Davis', avatar: 'https://i.pravatar.cc/150?img=4', content: 'What are you working on?', time: '4 hours ago' },
       ],
     },
     {
       id: '4',
+      authorId: 'emma',
       author: 'Emma Davis',
       avatar: 'https://i.pravatar.cc/150?img=4',
       content: 'Family dinner was amazing! So grateful for these moments 🍽❤️',
       time: '8 hours ago',
       likes: 45,
-      comments: 12,
+      comments: 5,
       isLiked: true,
       isOwn: false,
       commentsList: [
-        { id: 'c6', author: 'Alex Kim', avatar: 'https://i.pravatar.cc/150?img=5', content: 'Family time is the best! ❤️', time: '7 hours ago' },
+        { id: 'c6', authorId: 'alex', author: 'Alex Kim', avatar: 'https://i.pravatar.cc/150?img=5', content: 'Family time is the best! ❤️', time: '7 hours ago' },
+        { id: 'c7', authorId: 'mike', author: 'Mike Chen', avatar: 'https://i.pravatar.cc/150?img=3', content: 'So true! Family goals achieved 🎯', time: '6 hours ago' },
       ],
     },
     {
       id: '5',
+      authorId: 'alex',
       author: 'Alex Kim',
       avatar: 'https://i.pravatar.cc/150?img=5',
       content: 'Morning run complete! 5K personal best 🏃‍♂️💨',
@@ -152,6 +162,7 @@ const MomentsScreen = () => {
 
     const comment: Comment = {
       id: `c${Date.now()}`,
+      authorId: 'you',
       author: 'You',
       avatar: 'https://i.pravatar.cc/150?img=currentuser',
       content: newComment,
@@ -179,6 +190,7 @@ const MomentsScreen = () => {
 
     const newMomentItem: Moment = {
       id: `m${Date.now()}`,
+      authorId: 'you',
       author: 'You',
       avatar: 'https://i.pravatar.cc/150?img=currentuser',
       content: newMoment,
@@ -201,7 +213,12 @@ const MomentsScreen = () => {
   const renderMomentItem = ({ item }: { item: Moment }) => (
     <View style={[styles.momentItem, { backgroundColor: colors.surface }]}>
       <View style={styles.momentHeader}>
-        <Image source={{ uri: item.avatar }} style={styles.authorAvatar} />
+        <TouchableOpacity 
+          style={styles.authorAvatarContainer}
+          onPress={() => navigation.navigate('UserProfile', { userId: item.authorId || 'unknown' })}
+        >
+          <Image source={{ uri: item.avatar }} style={styles.authorAvatar} />
+        </TouchableOpacity>
         <View style={styles.momentMeta}>
           <Text style={[styles.authorName, { color: colors.text }]}>{item.author}</Text>
           <Text style={[styles.momentTime, { color: colors.textSecondary }]}>{item.time}</Text>
@@ -247,6 +264,11 @@ const MomentsScreen = () => {
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
+      <StatusBar 
+        barStyle={colors.background === '#f8f9fa' ? 'dark-content' : 'light-content'}
+        backgroundColor={colors.background}
+        translucent={false}
+      />
       {/* Header */}
       <View style={[styles.header, { borderBottomColor: colors.border, backgroundColor: colors.surface }]}>
         <Text style={[styles.headerTitle, { color: colors.text }]}>Moments</Text>
@@ -277,61 +299,37 @@ const MomentsScreen = () => {
         showsVerticalScrollIndicator={false}
       />
 
-      {/* Comments Modal */}
-      <Modal
+      {/* Chirps Drawer */}
+      <ChirpsDrawer
         visible={showCommentsModal}
-        animationType="fade"
-        transparent={true}
-        onRequestClose={() => setShowCommentsModal(false)}
-      >
-        <View style={styles.commentsOverlay}>
-          <TouchableOpacity 
-            style={styles.commentsBackdrop} 
-            activeOpacity={1} 
-            onPress={() => setShowCommentsModal(false)}
-          />
-          <View style={[styles.commentsDrawer, { backgroundColor: colors.surface }]}>
-            <View style={[styles.commentsHeader, { borderBottomColor: colors.border }]}>
-              <TouchableOpacity onPress={() => setShowCommentsModal(false)}>
-                <Ionicons name="close" size={24} color={colors.textSecondary} />
-              </TouchableOpacity>
-              <Text style={[styles.commentsTitle, { color: colors.text }]}>Comments</Text>
-              <View style={{ width: 24 }} />
-            </View>
-
-            <ScrollView style={styles.commentsList}>
-              {selectedMoment?.commentsList.map((comment) => (
-                <View key={comment.id} style={styles.commentItem}>
-                  <Image source={{ uri: comment.avatar }} style={styles.commentAvatar} />
-                  <View style={styles.commentContent}>
-                    <Text style={[styles.commentAuthor, { color: colors.text }]}>{comment.author}</Text>
-                    <Text style={[styles.commentText, { color: colors.text }]}>{comment.content}</Text>
-                    <Text style={[styles.commentTime, { color: colors.textSecondary }]}>{comment.time}</Text>
-                  </View>
-                </View>
-              ))}
-            </ScrollView>
-
-            <View style={[styles.commentInputContainer, { borderTopColor: colors.border, backgroundColor: colors.surface }]}>
-              <TextInput
-                style={[styles.commentInput, { borderColor: colors.border, color: colors.text, backgroundColor: colors.background }]}
-                placeholder="Add a comment..."
-                placeholderTextColor={colors.textSecondary}
-                value={newComment}
-                onChangeText={setNewComment}
-                multiline
-              />
-              <TouchableOpacity 
-                style={[styles.commentSendButton, newComment.trim() && styles.commentSendButtonActive, { backgroundColor: newComment.trim() ? colors.primary : colors.border }]}
-                onPress={handlePostComment}
-                disabled={!newComment.trim()}
-              >
-                <Ionicons name="send" size={20} color={newComment.trim() ? colors.text : colors.textSecondary} />
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </Modal>
+        onClose={() => setShowCommentsModal(false)}
+        selectedBuzz={selectedMoment ? {
+          id: selectedMoment.id,
+          content: selectedMoment.content,
+          time: selectedMoment.time,
+          honey: selectedMoment.likes,
+          chirps: selectedMoment.comments,
+          isLiked: selectedMoment.isLiked
+        } : null}
+        chirps={selectedMoment?.commentsList.map(comment => ({
+          id: comment.id,
+          buzzId: selectedMoment.id,
+          authorId: comment.authorId || 'unknown',
+          author: comment.author,
+          content: comment.content,
+          time: comment.time,
+          honey: 0,
+          isLiked: false,
+          replies: []
+        })) || []}
+        newChirp={newComment}
+        setNewChirp={setNewComment}
+        onAddChirp={handlePostComment}
+        onLikeChirp={() => {}}
+        onLikeReply={() => {}}
+        onToggleReplies={() => {}}
+        collapsedReplies={new Set()}
+      />
     </View>
   );
 };
@@ -417,7 +415,9 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    marginRight: 12,
+  },
+  authorAvatarContainer: {
+    // No additional styles needed - uses authorAvatar styles
   },
   momentMeta: {
     flex: 1,

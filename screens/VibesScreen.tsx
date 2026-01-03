@@ -12,7 +12,7 @@ interface Friend {
   id: string;
   name: string;
   avatar: string;
-  isOnline: boolean;
+  isBuzzing: boolean;
 }
 
 interface VibeType {
@@ -39,11 +39,11 @@ const VibesScreen = () => {
 
   // Mock friends data
   const friends: Friend[] = [
-    { id: '1', name: 'Sarah Johnson', avatar: 'https://i.pravatar.cc/150?img=1', isOnline: true },
-    { id: '2', name: 'Mike Chen', avatar: 'https://i.pravatar.cc/150?img=3', isOnline: true },
-    { id: '3', name: 'Emma Davis', avatar: 'https://i.pravatar.cc/150?img=4', isOnline: false },
-    { id: '4', name: 'Alex Kim', avatar: 'https://i.pravatar.cc/150?img=5', isOnline: true },
-    { id: '5', name: 'Lisa Wong', avatar: 'https://i.pravatar.cc/150?img=6', isOnline: false },
+    { id: '1', name: 'Sarah Johnson', avatar: 'https://i.pravatar.cc/150?img=1', isBuzzing: true },
+    { id: '2', name: 'Mike Chen', avatar: 'https://i.pravatar.cc/150?img=3', isBuzzing: true },
+    { id: '3', name: 'Emma Davis', avatar: 'https://i.pravatar.cc/150?img=4', isBuzzing: false },
+    { id: '4', name: 'Alex Kim', avatar: 'https://i.pravatar.cc/150?img=5', isBuzzing: true },
+    { id: '5', name: 'Lisa Wong', avatar: 'https://i.pravatar.cc/150?img=6', isBuzzing: false },
   ];
 
   // Vibe types with emojis and colors
@@ -178,7 +178,7 @@ const VibesScreen = () => {
               >
                 <Image source={{ uri: friend.avatar }} style={styles.friendAvatar} />
                 <Text style={[styles.friendName, { color: colors.text }]}>{friend.name}</Text>
-                <View style={[styles.onlineDot, friend.isOnline && styles.onlineDotActive]} />
+                <View style={[styles.buzzingDot, friend.isBuzzing && styles.buzzingDotActive]} />
                 {selectedFriends.includes(friend.id) && (
                   <View style={styles.selectedCheck}>
                     <Text style={styles.selectedCheckText}>✓</Text>
@@ -317,16 +317,15 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontFamily: 'Quicksand_500Medium',
   },
-  onlineDot: {
+  buzzingDot: {
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#ccc',
     position: 'absolute',
     top: 8,
     right: 8,
   },
-  onlineDotActive: {
+  buzzingDotActive: {
     backgroundColor: '#4CAF50',
   },
   selectedCheck: {

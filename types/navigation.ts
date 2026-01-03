@@ -4,15 +4,22 @@ export type StackParamList = {
   Login: undefined;
   NumberVerification: undefined;
   Home: undefined;
-  AddFriends: undefined;
-  Chat: { userId: string };
-  Call: { userId: string };
+  BuzzChat: undefined;
+  Hives: undefined;
+  Buzzes: undefined;
+  MyBuzzes: undefined;
   HiveDetail: { hiveId: string };
-  // Add other screen names here as needed
-  Register: undefined;
+  PrivateBuzz: { userId: string };
+  HiveChat: { hiveId: string };
+  HiveCall: { userId: string; isGroupCall?: boolean };
+  Call: { userId: string };
+  AddFriends: undefined;
   Profile: undefined;
   Settings: undefined;
   BeeHivePro: undefined;
   Readme: undefined;
   UserProfile: { userId: string };
+  Register: undefined;
+  ForgotPassword: undefined;
+  OTPVerification: undefined;
 };

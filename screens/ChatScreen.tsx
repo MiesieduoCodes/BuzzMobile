@@ -17,7 +17,7 @@ interface Message {
   voiceDuration?: number;
 }
 
-type ChatScreenRouteProp = RouteProp<StackParamList, 'Chat'>;
+type ChatScreenRouteProp = RouteProp<StackParamList, 'PrivateBuzz'>;
 
 const ChatScreen = () => {
   const navigation = useNavigation<NavigationProp<StackParamList>>();
@@ -34,7 +34,7 @@ const ChatScreen = () => {
     id: '1',
     name: 'Sarah Johnson',
     avatar: 'https://i.pravatar.cc/150?img=1',
-    status: 'online',
+    status: 'buzzing',
   });
 
   const [messages, setMessages] = useState<Message[]>([

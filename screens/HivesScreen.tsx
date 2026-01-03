@@ -108,7 +108,12 @@ const HivesScreen = () => {
       style={[styles.hiveItem, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}
       onPress={() => navigation.navigate('HiveDetail', { hiveId: item.id })}
     >
-      <Image source={{ uri: item.avatar }} style={styles.avatar} />
+      <TouchableOpacity 
+        style={styles.avatar}
+        onPress={() => navigation.navigate('UserProfile', { userId: item.id })}
+      >
+        <Image source={{ uri: item.avatar }} style={styles.avatar} />
+      </TouchableOpacity>
       <View style={styles.hiveInfo}>
         <Text style={[styles.hiveName, { color: colors.text }]}>{item.name}</Text>
         <Text style={[styles.hiveDescription, { color: colors.textSecondary }]} numberOfLines={2}>{item.description}</Text>
@@ -265,11 +270,13 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#f5f5f5',
   },
+  avatarContainer: {
+    // No additional styles needed - uses avatar styles
+  },
   avatar: {
     width: 56,
     height: 56,
     borderRadius: 28,
-    marginRight: 16,
   },
   hiveInfo: {
     flex: 1,

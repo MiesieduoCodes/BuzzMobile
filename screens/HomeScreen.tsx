@@ -4,11 +4,13 @@ import { useNavigation, NavigationProp } from '@react-navigation/native';
 import { StackParamList } from '../types/navigation';
 import { useFonts } from 'expo-font';
 import { Quicksand_400Regular, Quicksand_600SemiBold, Quicksand_700Bold } from '@expo-google-fonts/quicksand';
+import { useTheme } from '../contexts/ThemeContext';
 import ChatsScreen from './ChatsScreen';
 
 const HomeScreen = () => {
   const navigation = useNavigation<NavigationProp<StackParamList>>();
-  const [activeTab, setActiveTab] = useState('Chats');
+  const { colors } = useTheme();
+  const [activeTab, setActiveTab] = useState('Buzz Chat');
   const [fontsLoaded] = useFonts({
     Quicksand_400Regular,
     Quicksand_600SemiBold,
@@ -20,17 +22,24 @@ const HomeScreen = () => {
   }
 
   // Tab content components
+  const BuzzChatScreen = () => (
+    <View style={styles.tabContent}>
+      <Text style={styles.tabTitle}>Buzz Chat</Text>
+      <Text style={styles.tabSubtitle}>Private conversations</Text>
+    </View>
+  );
+
+  const BuzzesScreen = () => (
+    <View style={styles.tabContent}>
+      <Text style={styles.tabTitle}>Buzzes</Text>
+      <Text style={styles.tabSubtitle}>See what's buzzing</Text>
+    </View>
+  );
+
   const HivesScreen = () => (
     <View style={styles.tabContent}>
       <Text style={styles.tabTitle}>Hives</Text>
       <Text style={styles.tabSubtitle}>Your communities</Text>
-    </View>
-  );
-
-  const VibesScreen = () => (
-    <View style={styles.tabContent}>
-      <Text style={styles.tabTitle}>Vibes</Text>
-      <Text style={styles.tabSubtitle}>Share your feelings</Text>
     </View>
   );
 
@@ -41,33 +50,37 @@ const HomeScreen = () => {
     </View>
   );
 
-  const MomentsScreen = () => (
+  const MyBuzzesScreen = () => (
     <View style={styles.tabContent}>
-      <Text style={styles.tabTitle}>Moments</Text>
-      <Text style={styles.tabSubtitle}>Share your moments</Text>
+      <Text style={styles.tabTitle}>My Buzzes</Text>
+      <Text style={styles.tabSubtitle}>Your recent activity</Text>
     </View>
   );
 
   const renderTabContent = () => {
     switch (activeTab) {
-      case 'Chats':
-        return <ChatsScreen />;
+      case 'Buzz Chat':
+        return <BuzzChatScreen />;
       case 'Hives':
         return <HivesScreen />;
-      case 'Vibes':
-        return <VibesScreen />;
-      case 'Moments':
-        return <MomentsScreen />;
+      case 'Buzzes':
+        return <BuzzesScreen />;
+      case 'My Buzzes':
+        return <MyBuzzesScreen />;
       case 'Profile':
         return <ProfileScreen />;
       default:
-        return <ChatsScreen />;
+        return <BuzzChatScreen />;
     }
   };
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#fff" />
+      <StatusBar 
+        barStyle={colors.background === '#f8f9fa' ? 'dark-content' : 'light-content'}
+        backgroundColor={colors.background}
+        translucent={false}
+      />
       
       {/* Tab Content */}
       <View style={styles.contentArea}>
@@ -77,11 +90,11 @@ const HomeScreen = () => {
       {/* Custom Bottom Tab Bar */}
       <View style={styles.tabBar}>
         <TouchableOpacity 
-          style={[styles.tabButton, activeTab === 'Chats' && styles.tabButtonActive]}
-          onPress={() => setActiveTab('Chats')}
+          style={[styles.tabButton, activeTab === 'Buzz Chat' && styles.tabButtonActive]}
+          onPress={() => setActiveTab('Buzz Chat')}
         >
-          <Text style={[styles.tabButtonText, activeTab === 'Chats' && styles.tabButtonTextActive]}>
-            Chats
+          <Text style={[styles.tabButtonText, activeTab === 'Buzz Chat' && styles.tabButtonTextActive]}>
+            Buzz Chat
           </Text>
         </TouchableOpacity>
         
@@ -95,20 +108,20 @@ const HomeScreen = () => {
         </TouchableOpacity>
         
         <TouchableOpacity 
-          style={[styles.tabButton, activeTab === 'Vibes' && styles.tabButtonActive]}
-          onPress={() => setActiveTab('Vibes')}
+          style={[styles.tabButton, activeTab === 'Buzzes' && styles.tabButtonActive]}
+          onPress={() => setActiveTab('Buzzes')}
         >
-          <Text style={[styles.tabButtonText, activeTab === 'Vibes' && styles.tabButtonTextActive]}>
-            Vibes
+          <Text style={[styles.tabButtonText, activeTab === 'Buzzes' && styles.tabButtonTextActive]}>
+            Buzzes
           </Text>
         </TouchableOpacity>
 
         <TouchableOpacity 
-          style={[styles.tabButton, activeTab === 'Moments' && styles.tabButtonActive]}
-          onPress={() => setActiveTab('Moments')}
+          style={[styles.tabButton, activeTab === 'My Buzzes' && styles.tabButtonActive]}
+          onPress={() => setActiveTab('My Buzzes')}
         >
-          <Text style={[styles.tabButtonText, activeTab === 'Moments' && styles.tabButtonTextActive]}>
-            Moments
+          <Text style={[styles.tabButtonText, activeTab === 'My Buzzes' && styles.tabButtonTextActive]}>
+            My Buzzes
           </Text>
         </TouchableOpacity>
         

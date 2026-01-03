@@ -31,7 +31,7 @@ const AppNavigator = () => {
       <Stack.Screen name="NumberVerification" component={NumberVerificationScreen} />
       <Stack.Screen name="Home" component={TabNavigator} />
       <Stack.Screen name="AddFriends" component={AddFriendsScreen} />
-      <Stack.Screen name="Chat" component={ChatScreen} />
+      <Stack.Screen name="PrivateBuzz" component={ChatScreen} />
       <Stack.Screen name="Call" component={CallScreen} />
       <Stack.Screen name="HiveDetail" component={HiveScreen} />
       <Stack.Screen name="Profile" component={ProfileScreen} />

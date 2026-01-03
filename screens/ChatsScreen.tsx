@@ -77,9 +77,14 @@ const ChatsScreen = () => {
   const renderChatItem = ({ item }: { item: Chat }) => (
     <TouchableOpacity 
       style={[styles.chatItem, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}
-      onPress={() => navigation.navigate('Chat', { userId: item.id })}
+      onPress={() => navigation.navigate('PrivateBuzz', { userId: item.id })}
     >
-      <Image source={{ uri: item.avatar }} style={styles.avatar} />
+      <TouchableOpacity 
+        style={styles.avatarContainer}
+        onPress={() => navigation.navigate('UserProfile', { userId: item.id })}
+      >
+        <Image source={{ uri: item.avatar }} style={styles.avatar} />
+      </TouchableOpacity>
       <View style={styles.chatInfo}>
         <View style={styles.chatHeader}>
           <Text style={[styles.chatName, { color: colors.text }]}>{item.name}</Text>
@@ -197,6 +202,9 @@ const styles = StyleSheet.create({
     height: 48,
     borderRadius: 24,
     marginRight: 12,
+  },
+  avatarContainer: {
+    // No additional styles needed - uses avatar styles
   },
   chatInfo: {
     flex: 1,

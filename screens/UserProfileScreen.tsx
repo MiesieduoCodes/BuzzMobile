@@ -6,6 +6,7 @@ import { useFonts } from 'expo-font';
 import { Quicksand_400Regular, Quicksand_600SemiBold, Quicksand_700Bold } from '@expo-google-fonts/quicksand';
 import { useTheme } from '../contexts/ThemeContext';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import ChirpsDrawer from '../components/ChirpsDrawer';
 
 type UserProfileRouteProp = RouteProp<StackParamList, 'UserProfile'>;
 
@@ -27,7 +28,7 @@ const UserProfileScreen = () => {
     avatar: 'https://i.pravatar.cc/150?img=sarah',
     beeLevel: 12,
     honeyCount: 3850,
-    posts: 234,
+    buzzes: 234,
     followers: 5420,
     following: 312,
     isPrivate: false,
@@ -35,13 +36,13 @@ const UserProfileScreen = () => {
     isBlocked: false,
   });
 
-  const [userMoments, setUserMoments] = useState([
+  const [userBuzzes, setUserBuzzes] = useState([
     {
       id: '1',
       content: 'Golden hour at mountains! Nature never fails to inspire creativity 🏔️',
       time: '3 hours ago',
-      likes: 89,
-      comments: 12,
+      honey: 89,
+      chirps: 12,
       image: 'https://picsum.photos/400/300?random=101',
       isLiked: false,
     },
@@ -49,8 +50,8 @@ const UserProfileScreen = () => {
       id: '2',
       content: 'New art piece completed! This one took me 20 hours but worth every minute 🎨',
       time: '6 hours ago',
-      likes: 156,
-      comments: 28,
+      honey: 156,
+      chirps: 28,
       image: 'https://picsum.photos/400/300?random=102',
       isLiked: true,
     },
@@ -58,8 +59,8 @@ const UserProfileScreen = () => {
       id: '3',
       content: 'Coffee shop vibes and creative flow ☕✨',
       time: '12 hours ago',
-      likes: 67,
-      comments: 8,
+      honey: 67,
+      chirps: 8,
       image: 'https://picsum.photos/400/300?random=103',
       isLiked: false,
     },
@@ -67,8 +68,8 @@ const UserProfileScreen = () => {
       id: '4',
       content: 'Weekend hiking adventure! The view from the top was absolutely breathtaking 🥾',
       time: '1 day ago',
-      likes: 234,
-      comments: 45,
+      honey: 234,
+      chirps: 45,
       image: 'https://picsum.photos/400/300?random=104',
       isLiked: true,
     },
@@ -76,21 +77,21 @@ const UserProfileScreen = () => {
       id: '5',
       content: 'Studio setup tour! Where the magic happens 🎧💻',
       time: '2 days ago',
-      likes: 128,
-      comments: 19,
+      honey: 128,
+      chirps: 19,
       image: 'https://picsum.photos/400/300?random=105',
       isLiked: false,
     },
   ]);
 
-  const [commentsDrawerVisible, setCommentsDrawerVisible] = useState(false);
-  const [selectedMoment, setSelectedMoment] = useState<any>(null);
-  const [newComment, setNewComment] = useState('');
-  const [comments, setComments] = useState([
-    { id: '1', momentId: '1', author: 'Mike Davis', content: 'Absolutely stunning! Where is this?', time: '2 hours ago', likes: 3, isLiked: false },
-    { id: '2', momentId: '1', author: 'Emma Wilson', content: 'The colors are incredible!', time: '2.5 hours ago', likes: 5, isLiked: true },
-    { id: '3', momentId: '2', author: 'John Smith', content: 'This is amazing work! 🎨', time: '5 hours ago', likes: 8, isLiked: false },
-    { id: '4', momentId: '4', author: 'Lisa Brown', content: 'I need to hike there!', time: '20 hours ago', likes: 12, isLiked: true },
+  const [chirpsDrawerVisible, setChirpsDrawerVisible] = useState(false);
+  const [selectedBuzz, setSelectedBuzz] = useState<any>(null);
+  const [newChirp, setNewChirp] = useState('');
+  const [chirps, setChirps] = useState([
+    { id: '1', buzzId: '1', authorId: 'mike', author: 'Mike Davis', content: 'Absolutely stunning! Where is this?', time: '2 hours ago', honey: 3, isLiked: false, replies: [] },
+    { id: '2', buzzId: '1', authorId: 'emma', author: 'Emma Wilson', content: 'The colors are incredible!', time: '2.5 hours ago', honey: 5, isLiked: true, replies: [] },
+    { id: '3', buzzId: '2', authorId: 'john', author: 'John Smith', content: 'This is amazing work! 🎨', time: '5 hours ago', honey: 8, isLiked: false, replies: [] },
+    { id: '4', buzzId: '4', authorId: 'lisa', author: 'Lisa Brown', content: 'I need to hike there!', time: '20 hours ago', honey: 12, isLiked: true, replies: [] },
   ]);
 
   const handleFollow = () => {
@@ -140,47 +141,49 @@ const UserProfileScreen = () => {
     );
   };
 
-  const handleLikeMoment = (momentId: string) => {
-    setUserMoments(prevMoments => 
-      prevMoments.map(moment => 
-        moment.id === momentId 
-          ? { ...moment, isLiked: !moment.isLiked, likes: moment.isLiked ? moment.likes - 1 : moment.likes + 1 }
-          : moment
+  const handleLikeBuzz = (buzzId: string) => {
+    setUserBuzzes(prevBuzzes => 
+      prevBuzzes.map(buzz => 
+        buzz.id === buzzId 
+          ? { ...buzz, isLiked: !buzz.isLiked, honey: buzz.isLiked ? buzz.honey - 1 : buzz.honey + 1 }
+          : buzz
       )
     );
   };
 
-  const handleOpenComments = (moment: any) => {
-    setSelectedMoment(moment);
-    setCommentsDrawerVisible(true);
+  const handleOpenChirps = (buzz: any) => {
+    setSelectedBuzz(buzz);
+    setChirpsDrawerVisible(true);
   };
 
-  const handleCloseComments = () => {
-    setCommentsDrawerVisible(false);
-    setSelectedMoment(null);
-    setNewComment('');
+  const handleCloseChirps = () => {
+    setChirpsDrawerVisible(false);
+    setSelectedBuzz(null);
+    setNewChirp('');
   };
 
-  const handleAddComment = () => {
-    if (newComment.trim() && selectedMoment) {
-      const comment = {
+  const handleAddChirp = () => {
+    if (newChirp.trim() && selectedBuzz) {
+      const chirp = {
         id: Date.now().toString(),
-        momentId: selectedMoment.id,
+        buzzId: selectedBuzz.id,
+        authorId: 'you',
         author: 'You',
-        content: newComment.trim(),
+        content: newChirp.trim(),
         time: 'Just now',
-        likes: 0,
-        isLiked: false
+        honey: 0,
+        isLiked: false,
+        replies: []
       };
-      setComments(prev => [...prev, comment]);
-      setUserMoments(prevMoments => 
-        prevMoments.map(moment => 
-          moment.id === selectedMoment.id 
-            ? { ...moment, comments: moment.comments + 1 }
-            : moment
+      setChirps(prev => [...prev, chirp]);
+      setUserBuzzes(prevBuzzes => 
+        prevBuzzes.map(buzz => 
+          buzz.id === selectedBuzz.id 
+            ? { ...buzz, chirps: buzz.chirps + 1 }
+            : buzz
         )
       );
-      setNewComment('');
+      setNewChirp('');
     }
   };
 
@@ -193,7 +196,7 @@ const UserProfileScreen = () => {
           <View style={styles.momentStats}>
             <TouchableOpacity 
               style={styles.momentStat} 
-              onPress={() => handleLikeMoment(item.id)}
+              onPress={() => handleLikeBuzz(item.id)}
             >
               <Ionicons 
                 name={item.isLiked ? "heart" : "heart-outline"} 
@@ -204,7 +207,7 @@ const UserProfileScreen = () => {
             </TouchableOpacity>
             <TouchableOpacity 
               style={styles.momentStat}
-              onPress={() => handleOpenComments(item)}
+              onPress={() => handleOpenChirps(item)}
             >
               <Ionicons name="chatbubble-outline" size={16} color={colors.textSecondary} />
               <Text style={[styles.momentStatText, { color: colors.textSecondary }]}>{item.comments}</Text>
@@ -247,7 +250,7 @@ const UserProfileScreen = () => {
           
           <View style={styles.privateStats}>
             <View style={styles.privateStat}>
-              <Text style={[styles.privateStatNumber, { color: colors.primary }]}>{user.posts}</Text>
+              <Text style={[styles.privateStatNumber, { color: colors.primary }]}>{user.buzzes}</Text>
               <Text style={[styles.privateStatLabel, { color: colors.textSecondary }]}>Posts</Text>
             </View>
             <View style={styles.privateStat}>
@@ -299,7 +302,7 @@ const UserProfileScreen = () => {
         style={styles.content}
         data={[
           { type: 'profile' },
-          ...userMoments.map(moment => ({ type: 'moment', data: moment }))
+          ...userBuzzes.map(buzz => ({ type: 'buzz', data: buzz }))
         ]}
         renderItem={({ item }) => {
           if (item.type === 'profile') {
@@ -320,7 +323,7 @@ const UserProfileScreen = () => {
                 
                 <View style={styles.statsSection}>
                   <View style={styles.statItem}>
-                    <Text style={[styles.statNumber, { color: colors.primary }]}>{user.posts}</Text>
+                    <Text style={[styles.statNumber, { color: colors.primary }]}>{user.buzzes}</Text>
                     <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Posts</Text>
                   </View>
                   <View style={styles.statItem}>
@@ -364,87 +367,20 @@ const UserProfileScreen = () => {
         ListFooterComponent={<View style={{ height: 20 }} />}
       />
 
-      <Modal
-        visible={commentsDrawerVisible}
-        animationType="slide"
-        presentationStyle="overFullScreen"
-        transparent={true}
-        onRequestClose={handleCloseComments}
-      >
-        <View style={styles.commentsBlurOverlay} />
-        
-        <View style={[styles.commentsDrawer, { backgroundColor: colors.surface }]}>
-          <View style={[styles.commentsHeader, { borderBottomColor: colors.border }]}>
-            <TouchableOpacity onPress={handleCloseComments}>
-              <Ionicons name="close" size={24} color={colors.textSecondary} />
-            </TouchableOpacity>
-            <Text style={[styles.commentsTitle, { color: colors.text }]}>Comments</Text>
-            <View style={{ width: 24 }} />
-          </View>
-          
-          <ScrollView style={styles.commentsContent} showsVerticalScrollIndicator={false}>
-            {selectedMoment && (
-              <View style={[styles.selectedMoment, { backgroundColor: colors.background }]}>
-                <Text style={[styles.selectedMomentText, { color: colors.text }]}>{selectedMoment.content}</Text>
-                <Text style={[styles.selectedMomentTime, { color: colors.textSecondary }]}>{selectedMoment.time}</Text>
-              </View>
-            )}
-            
-            <View style={styles.commentsList}>
-              {comments
-                .filter(comment => comment.momentId === selectedMoment?.id)
-                .map(comment => (
-                  <View key={comment.id} style={styles.commentContainer}>
-                    <View style={[styles.commentItem, { borderBottomColor: colors.border }]}>
-                      <View style={styles.commentMain}>
-                        <Text style={[styles.commentAuthor, { color: colors.text }]}>{comment.author}</Text>
-                        <Text style={[styles.commentText, { color: colors.text }]}>{comment.content}</Text>
-                        <Text style={[styles.commentTime, { color: colors.textSecondary }]}>{comment.time}</Text>
-                      </View>
-                      
-                      <View style={styles.commentActions}>
-                        <TouchableOpacity 
-                          style={styles.commentActionButton}
-                          onPress={() => {}}
-                        >
-                          <Ionicons 
-                            name={comment.isLiked ? "heart" : "heart-outline"} 
-                            size={16} 
-                            color={comment.isLiked ? colors.error : colors.textSecondary} 
-                          />
-                          <Text style={[styles.commentActionText, { color: colors.textSecondary }]}>{comment.likes}</Text>
-                        </TouchableOpacity>
-                      </View>
-                    </View>
-                  </View>
-                ))}
-            </View>
-          </ScrollView>
-          
-          <View style={[styles.commentInputContainer, { borderTopColor: colors.border, backgroundColor: colors.surface }]}>
-            <TextInput
-              style={[styles.commentInput, { borderColor: colors.border, color: colors.text, backgroundColor: colors.background }]}
-              placeholder="Add a comment..."
-              placeholderTextColor={colors.textSecondary}
-              value={newComment}
-              onChangeText={setNewComment}
-              multiline
-              maxLength={200}
-            />
-            <TouchableOpacity 
-              style={[styles.commentSendButton, newComment.trim() ? { backgroundColor: colors.primary } : { backgroundColor: colors.border }]}
-              onPress={handleAddComment}
-              disabled={!newComment.trim()}
-            >
-              <Ionicons 
-                name="send" 
-                size={20} 
-                color={newComment.trim() ? colors.text : colors.textSecondary} 
-              />
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
+      {/* Chirps Drawer */}
+      <ChirpsDrawer
+        visible={chirpsDrawerVisible}
+        onClose={handleCloseChirps}
+        selectedBuzz={selectedBuzz}
+        chirps={chirps}
+        newChirp={newChirp}
+        setNewChirp={setNewChirp}
+        onAddChirp={handleAddChirp}
+        onLikeChirp={() => {}}
+        onLikeReply={() => {}}
+        onToggleReplies={() => {}}
+        collapsedReplies={new Set()}
+      />
     </View>
   );
 };
@@ -452,7 +388,6 @@ const UserProfileScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingTop: 30,
   },
   header: {
     flexDirection: 'row',
@@ -461,6 +396,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 16,
     borderBottomWidth: 1,
+    paddingTop: 20,
   },
   headerTitle: {
     fontSize: 24,

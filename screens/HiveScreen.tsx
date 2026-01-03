@@ -213,7 +213,12 @@ const HiveScreen = () => {
       item.sender === 'You' ? styles.myMessage : styles.otherMessage
     ]}>
       {item.sender !== 'You' && (
-        <Image source={{ uri: item.senderAvatar }} style={styles.messageAvatar} />
+        <TouchableOpacity 
+          style={styles.messageContainer}
+          onPress={() => navigation.navigate('UserProfile', { userId: item.sender })}
+        >
+          <Image source={{ uri: item.senderAvatar }} style={styles.messageAvatar} />
+        </TouchableOpacity>
       )}
       <View style={[
         styles.messageBubble,
@@ -287,7 +292,12 @@ const HiveScreen = () => {
 
   const renderMember = ({ item }: { item: HiveMember }) => (
     <View style={[styles.memberContainer, { borderBottomColor: colors.border, backgroundColor: colors.surface }]}>
-      <Image source={{ uri: item.avatar }} style={styles.memberAvatar} />
+      <TouchableOpacity 
+        style={styles.memberAvatarContainer}
+        onPress={() => navigation.navigate('UserProfile', { userId: item.id })}
+      >
+        <Image source={{ uri: item.avatar }} style={styles.memberAvatar} />
+      </TouchableOpacity>
       <View style={styles.memberInfo}>
         <Text style={[styles.memberName, { color: colors.text }]}>{item.name}</Text>
         <Text style={[styles.memberRole, { color: colors.textSecondary }]}>{item.role === 'admin' ? '👑 Admin' : '🐝 Member'}</Text>
@@ -716,6 +726,9 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     marginRight: 8,
   },
+  messageAvatarContainer: {
+    // No additional styles needed - uses messageAvatar styles
+  },
   messageBubble: {
     paddingHorizontal: 16,
     paddingVertical: 10,
@@ -883,6 +896,9 @@ const styles = StyleSheet.create({
     height: 48,
     borderRadius: 24,
     marginRight: 12,
+  },
+  memberAvatarContainer: {
+    // No additional styles needed - uses memberAvatar styles
   },
   memberInfo: {
     flex: 1,

@@ -40,7 +40,7 @@ const SettingsScreen = () => {
     avatar: 'https://i.pravatar.cc/150?img=currentuser',
     bio: 'Digital creator | Tech enthusiast | Coffee lover ☕',
     stats: {
-      posts: 127,
+      buzzes: 127,
       followers: 2847,
       following: 892,
     },
@@ -126,12 +126,12 @@ const SettingsScreen = () => {
               </Text>
             </View>
             
-            {/* Moments Feature Card */}
+            {/* Buzzes Feature Card */}
             <View style={[styles.carouselCard, { backgroundColor: colors.background }]}>
               <View style={[styles.carouselIcon, { backgroundColor: colors.accent + '20' }]}>
                 <Ionicons name="camera" size={32} color={colors.accent} />
               </View>
-              <Text style={[styles.carouselTitle, { color: colors.text }]}>Share Moments</Text>
+              <Text style={[styles.carouselTitle, { color: colors.text }]}>Share Buzzes</Text>
               <Text style={[styles.carouselDescription, { color: colors.textSecondary }]}>
                 Share your life with photos and videos
               </Text>
@@ -250,7 +250,7 @@ const SettingsScreen = () => {
               <Text style={[styles.modalMenuItemValue, { color: colors.textSecondary }]}>On</Text>
             </TouchableOpacity>
             <TouchableOpacity style={[styles.modalMenuItem, { borderBottomColor: colors.border }]}>
-              <Text style={[styles.modalMenuItemText, { color: colors.text }]}>Moment Notifications</Text>
+              <Text style={[styles.modalMenuItemText, { color: colors.text }]}>Buzz Notifications</Text>
               <Text style={[styles.modalMenuItemValue, { color: colors.textSecondary }]}>Off</Text>
             </TouchableOpacity>
           </View>
