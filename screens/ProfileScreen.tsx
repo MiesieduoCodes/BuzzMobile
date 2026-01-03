@@ -19,14 +19,14 @@ const ProfileScreen = () => {
     Quicksand_700Bold,
   });
 
-  // Mock my moments data
-  const [myMoments, setMyMoments] = useState([
+  // Mock my buzzes data
+  const [myBuzzes, setMyBuzzes] = useState([
     {
       id: '1',
       content: 'Beautiful sunset at the beach today! Nature never fails to amaze me 🌅',
       time: '2 hours ago',
-      likes: 24,
-      comments: 5,
+      honey: 24,
+      chirps: 5,
       image: 'https://picsum.photos/400/300?random=1',
       isLiked: false,
     },
@@ -34,8 +34,8 @@ const ProfileScreen = () => {
       id: '2',
       content: 'Finally finished my project! Hard work pays off 🎯',
       time: '4 hours ago',
-      likes: 18,
-      comments: 3,
+      honey: 18,
+      chirps: 3,
       image: 'https://picsum.photos/400/300?random=2',
       isLiked: false,
     },
@@ -43,8 +43,8 @@ const ProfileScreen = () => {
       id: '3',
       content: 'Coffee and code - perfect Sunday morning ☕💻',
       time: '6 hours ago',
-      likes: 32,
-      comments: 8,
+      honey: 32,
+      chirps: 8,
       image: 'https://picsum.photos/400/300?random=3',
       isLiked: true,
     },
@@ -52,8 +52,8 @@ const ProfileScreen = () => {
       id: '4',
       content: 'Family dinner was amazing! So grateful for these moments 🍽❤️',
       time: '8 hours ago',
-      likes: 45,
-      comments: 12,
+      honey: 45,
+      chirps: 12,
       image: 'https://picsum.photos/400/300?random=4',
       isLiked: true,
     },
@@ -61,72 +61,72 @@ const ProfileScreen = () => {
       id: '5',
       content: 'Morning run complete! 5K personal best 🏃‍♂️💨',
       time: '12 hours ago',
-      likes: 15,
-      comments: 2,
+      honey: 15,
+      chirps: 2,
       image: 'https://picsum.photos/400/300?random=5',
       isLiked: false,
     },
   ]);
 
-  // Comments drawer state
-  const [showCommentsDrawer, setShowCommentsDrawer] = useState(false);
-  const [selectedMoment, setSelectedMoment] = useState<any>(null);
+  // Chirps drawer state
+  const [showChirpsDrawer, setShowChirpsDrawer] = useState(false);
+  const [selectedBuzz, setSelectedBuzz] = useState<any>(null);
   const [newComment, setNewComment] = useState('');
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
   const [collapsedReplies, setCollapsedReplies] = useState<Set<string>>(new Set());
-  const [comments, setComments] = useState([
+  const [chirps, setChirps] = useState([
     { 
-      id: '1', 
-      momentId: '1', 
+      id: '1',
+      buzzId: '1', 
       author: 'Sarah Chen', 
       content: 'Absolutely gorgeous! Where was this?', 
       time: '1 hour ago',
-      likes: 3,
+      honey: 3,
       isLiked: false,
       replies: [
-        { id: '1-1', author: 'Alex Johnson', content: 'Thanks! It was at Santa Monica beach', time: '45 mins ago', likes: 1, isLiked: false }
+        { id: '1-1', author: 'Alex Johnson', content: 'Thanks! It was at Santa Monica beach', time: '45 mins ago', honey: 1, isLiked: false }
       ]
     },
     { 
-      id: '2', 
-      momentId: '1', 
+      id: '2',
+      buzzId: '1', 
       author: 'Mike Davis', 
       content: 'Wow, amazing colors!', 
       time: '1.5 hours ago',
-      likes: 2,
+      honey: 2,
       isLiked: false,
       replies: []
     },
     { 
-      id: '3', 
-      momentId: '2', 
+      id: '3',
+      buzzId: '2', 
       author: 'Emma Wilson', 
       content: 'Congratulations! 🎉', 
       time: '3 hours ago',
-      likes: 5,
+      honey: 5,
       isLiked: true,
       replies: [
-        { id: '3-1', author: 'Alex Johnson', content: 'Thank you so much! 😊', time: '2.5 hours ago', likes: 2, isLiked: false },
-        { id: '3-2', author: 'Tom Brown', content: 'Well deserved!', time: '2 hours ago', likes: 1, isLiked: false }
+        { id: '3-1', author: 'Alex Johnson', content: 'Thank you so much! 😊', time: '2.5 hours ago', honey: 2, isLiked: false },
+        { id: '3-2', author: 'Tom Brown', content: 'Well deserved!', time: '2 hours ago', honey: 1, isLiked: false }
       ]
     },
     { 
-      id: '4', 
-      momentId: '3', 
+      id: '4',
+      buzzId: '3', 
       author: 'John Smith', 
       content: 'My kind of Sunday!', 
       time: '5 hours ago',
-      likes: 1,
+      honey: 1,
       isLiked: false,
       replies: []
     },
     { 
-      id: '5', 
-      momentId: '4', 
+      id: '5',
+      buzzId: '4', 
       author: 'Lisa Brown', 
       content: 'Looks so warm and lovely!', 
       time: '7 hours ago',
-      likes: 4,
+      honey: 4,
       isLiked: false,
       replies: []
     },
@@ -153,30 +153,30 @@ const ProfileScreen = () => {
     Alert.alert('Help & Support', 'Contact us at support@buzz.app 🐝');
   };
 
-  // Moment interaction handlers
-  const handleLikeMoment = (momentId: string) => {
-    setMyMoments(prevMoments => 
-      prevMoments.map(moment => 
-        moment.id === momentId 
-          ? { ...moment, isLiked: !moment.isLiked, likes: moment.isLiked ? moment.likes - 1 : moment.likes + 1 }
-          : moment
+  // Buzz interaction handlers
+  const handleLikeBuzz = (buzzId: string) => {
+    setMyBuzzes(prevBuzzes => 
+      prevBuzzes.map(buzz => 
+        buzz.id === buzzId 
+          ? { ...buzz, isLiked: !buzz.isLiked, honey: buzz.isLiked ? buzz.honey - 1 : buzz.honey + 1 }
+          : buzz
       )
     );
   };
 
-  const handleOpenComments = (moment: any) => {
-    setSelectedMoment(moment);
-    setShowCommentsDrawer(true);
+  const handleOpenChirps = (buzz: any) => {
+    setSelectedBuzz(buzz);
+    setShowChirpsDrawer(true);
   };
 
-  const handleCloseComments = () => {
-    setShowCommentsDrawer(false);
-    setSelectedMoment(null);
+  const handleCloseChirps = () => {
+    setShowChirpsDrawer(false);
+    setSelectedBuzz(null);
     setNewComment('');
   };
 
-  const handleAddComment = () => {
-    if (newComment.trim() && selectedMoment) {
+  const handleAddChirp = () => {
+    if (newComment.trim() && selectedBuzz) {
       if (replyingTo) {
         // Add as reply
         const reply = {
@@ -184,86 +184,86 @@ const ProfileScreen = () => {
           author: user.name,
           content: newComment.trim(),
           time: 'Just now',
-          likes: 0,
+          honey: 0,
           isLiked: false
         };
-        setComments(prev => 
-          prev.map(comment => 
-            comment.id === replyingTo 
-              ? { ...comment, replies: [...comment.replies, reply] }
-              : comment
+        setChirps(prev => 
+          prev.map(chirp => 
+            chirp.id === replyingTo 
+              ? { ...chirp, replies: [...chirp.replies, { ...reply, id: Date.now().toString() }] }
+              : chirp
           )
         );
-        setReplyingTo(null);
       } else {
-        // Add as main comment
-        const comment = {
+        // Add as new chirp
+        const chirp = {
           id: Date.now().toString(),
-          momentId: selectedMoment.id,
+          buzzId: selectedBuzz.id,
           author: user.name,
           content: newComment.trim(),
           time: 'Just now',
-          likes: 0,
+          honey: 0,
           isLiked: false,
           replies: []
         };
-        setComments(prev => [...prev, comment]);
-        setMyMoments(prevMoments => 
-          prevMoments.map(moment => 
-            moment.id === selectedMoment.id 
-              ? { ...moment, comments: moment.comments + 1 }
-              : moment
+        setChirps(prev => [...prev, chirp]);
+        setMyBuzzes(prevBuzzes => 
+          prevBuzzes.map(buzz => 
+            buzz.id === selectedBuzz.id 
+              ? { ...buzz, chirps: buzz.chirps + 1 }
+              : buzz
           )
         );
       }
       setNewComment('');
+      setReplyingTo(null);
     }
   };
 
-  const handleLikeComment = (commentId: string) => {
-    setComments(prev => 
-      prev.map(comment => 
-        comment.id === commentId 
-          ? { ...comment, isLiked: !comment.isLiked, likes: comment.isLiked ? comment.likes - 1 : comment.likes + 1 }
-          : comment
+  const handleLikeChirp = (chirpId: string) => {
+    setChirps(prev => 
+      prev.map(chirp => 
+        chirp.id === chirpId 
+          ? { ...chirp, isLiked: !chirp.isLiked, honey: chirp.isLiked ? chirp.honey - 1 : chirp.honey + 1 }
+          : chirp
       )
     );
   };
 
-  const handleLikeReply = (commentId: string, replyId: string) => {
-    setComments(prev => 
-      prev.map(comment => 
-        comment.id === commentId 
+  const handleLikeReply = (chirpId: string, replyId: string) => {
+    setChirps(prev => 
+      prev.map(chirp => 
+        chirp.id === chirpId 
           ? {
-              ...comment,
-              replies: comment.replies.map(reply => 
+              ...chirp,
+              replies: chirp.replies.map(reply => 
                 reply.id === replyId 
-                  ? { ...reply, isLiked: !reply.isLiked, likes: reply.isLiked ? reply.likes - 1 : reply.likes + 1 }
+                  ? { ...reply, isLiked: !reply.isLiked, honey: reply.isLiked ? reply.honey - 1 : reply.honey + 1 }
                   : reply
               )
             }
-          : comment
+          : chirp
       )
     );
   };
 
-  const handleReplyToComment = (commentId: string) => {
-    setReplyingTo(commentId);
+  const handleReplyToChirp = (chirpId: string) => {
+    setReplyingTo(chirpId);
   };
 
-  const handleToggleReplies = (commentId: string) => {
+  const handleToggleReplies = (chirpId: string) => {
     setCollapsedReplies(prev => {
       const newSet = new Set(prev);
-      if (newSet.has(commentId)) {
-        newSet.delete(commentId);
+      if (newSet.has(chirpId)) {
+        newSet.delete(chirpId);
       } else {
-        newSet.add(commentId);
+        newSet.add(chirpId);
       }
       return newSet;
     });
   };
 
-  const renderMyMoment = ({ item }: { item: any }) => (
+  const renderMyBuzz = ({ item }: { item: any }) => (
     <View style={[styles.momentCard, { backgroundColor: colors.surface }]}>
       <Image source={{ uri: item.image }} style={styles.momentImage} />
       <View style={styles.momentContent}>
@@ -272,21 +272,21 @@ const ProfileScreen = () => {
           <View style={styles.momentStats}>
             <TouchableOpacity 
               style={styles.momentStat} 
-              onPress={() => handleLikeMoment(item.id)}
+              onPress={() => handleLikeBuzz(item.id)}
             >
               <Ionicons 
                 name={item.isLiked ? "heart" : "heart-outline"} 
                 size={16} 
                 color={item.isLiked ? colors.error : colors.textSecondary} 
               />
-              <Text style={[styles.momentStatText, { color: colors.textSecondary }]}>{item.likes}</Text>
+              <Text style={[styles.momentStatText, { color: colors.textSecondary }]}>{item.honey}</Text>
             </TouchableOpacity>
             <TouchableOpacity 
               style={styles.momentStat}
-              onPress={() => handleOpenComments(item)}
+              onPress={() => handleOpenChirps(item)}
             >
               <Ionicons name="chatbubble-outline" size={16} color={colors.textSecondary} />
-              <Text style={[styles.momentStatText, { color: colors.textSecondary }]}>{item.comments}</Text>
+              <Text style={[styles.momentStatText, { color: colors.textSecondary }]}>{item.chirps}</Text>
             </TouchableOpacity>
           </View>
           <Text style={[styles.momentTime, { color: colors.textSecondary }]}>{item.time}</Text>
@@ -341,116 +341,111 @@ const ProfileScreen = () => {
           </View>
         </View>
 
-        {/* My Moments Section */}
+        {/* My Buzzes Section */}
         <View style={[styles.momentsSection, { backgroundColor: colors.surface }]}>
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>My Moments</Text>
-          {myMoments.map((moment) => (
-            <View key={moment.id}>
-              {renderMyMoment({ item: moment })}
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>My Buzzes</Text>
+          {myBuzzes.map((buzz) => (
+            <View key={buzz.id}>
+              {renderMyBuzz({ item: buzz })}
             </View>
           ))}
         </View>
       </ScrollView>
 
-      {/* Comments Drawer Modal */}
+      {/* Chirps Drawer Modal */}
       <Modal
-        visible={showCommentsDrawer}
+        visible={showChirpsDrawer}
         animationType="slide"
         presentationStyle="overFullScreen"
         transparent={true}
-        onRequestClose={handleCloseComments}
+        onRequestClose={handleCloseChirps}
       >
         {/* Blur Background */}
         <View style={styles.commentsBlurOverlay} />
         
         <View style={[styles.commentsDrawer, { backgroundColor: colors.surface }]}>
           <View style={[styles.commentsHeader, { borderBottomColor: colors.border }]}>
-            <TouchableOpacity onPress={handleCloseComments}>
+            <TouchableOpacity onPress={handleCloseChirps}>
               <Ionicons name="close" size={24} color={colors.textSecondary} />
             </TouchableOpacity>
-            <Text style={[styles.commentsTitle, { color: colors.text }]}>Comments</Text>
+            <Text style={[styles.commentsTitle, { color: colors.text }]}>Chirps</Text>
             <View style={{ width: 24 }} />
           </View>
           
           <ScrollView style={styles.commentsContent} showsVerticalScrollIndicator={false}>
-            {selectedMoment && (
+            {selectedBuzz && (
               <View style={[styles.selectedMoment, { backgroundColor: colors.background }]}>
-                <Text style={[styles.selectedMomentText, { color: colors.text }]}>{selectedMoment.content}</Text>
-                <Text style={[styles.selectedMomentTime, { color: colors.textSecondary }]}>{selectedMoment.time}</Text>
+                <Text style={[styles.selectedMomentText, { color: colors.text }]}>{selectedBuzz.content}</Text>
+                <Text style={[styles.selectedMomentTime, { color: colors.textSecondary }]}>{selectedBuzz.time}</Text>
               </View>
             )}
             
-            <View style={styles.commentsList}>
-              {comments
-                .filter(comment => comment.momentId === selectedMoment?.id)
-                .map(comment => (
-                  <View key={comment.id} style={styles.commentContainer}>
-                    <View style={[styles.commentItem, { borderBottomColor: colors.border }]}>
-                      <View style={styles.commentMain}>
-                        <Text style={[styles.commentAuthor, { color: colors.text }]}>{comment.author}</Text>
-                        <Text style={[styles.commentText, { color: colors.text }]}>{comment.content}</Text>
-                        <Text style={[styles.commentTime, { color: colors.textSecondary }]}>{comment.time}</Text>
+            <View style={styles.chirpsList}>
+              {chirps
+                .filter(chirp => chirp.buzzId === selectedBuzz?.id)
+                .map(chirp => (
+                  <View key={chirp.id} style={styles.chirpContainer}>
+                    <View style={[styles.chirpItem, { borderBottomColor: colors.border }]}>
+                      <View style={styles.chirpMain}>
+                        <Text style={[styles.chirpAuthor, { color: colors.text }]}>{chirp.author}</Text>
+                        <Text style={[styles.chirpText, { color: colors.text }]}>{chirp.content}</Text>
+                        <Text style={[styles.chirpTime, { color: colors.textSecondary }]}>{chirp.time}</Text>
                       </View>
                       
-                      <View style={styles.commentActions}>
+                      <View style={styles.chirpActions}>
                         <TouchableOpacity 
-                          style={styles.commentActionButton}
-                          onPress={() => handleLikeComment(comment.id)}
+                          style={styles.chirpActionButton}
+                          onPress={() => handleLikeChirp(chirp.id)}
                         >
                           <Ionicons 
-                            name={comment.isLiked ? "heart" : "heart-outline"} 
+                            name={chirp.isLiked ? "heart" : "heart-outline"} 
                             size={16} 
-                            color={comment.isLiked ? colors.error : colors.textSecondary} 
+                            color={chirp.isLiked ? colors.error : colors.textSecondary} 
                           />
-                          <Text style={[styles.commentActionText, { color: colors.textSecondary }]}>{comment.likes}</Text>
-                        </TouchableOpacity>
-                        
-                        <TouchableOpacity 
-                          style={styles.commentActionButton}
-                          onPress={() => handleReplyToComment(comment.id)}
-                        >
-                          <Text style={[styles.commentActionText, { color: colors.primary }]}>Reply</Text>
+                          <Text style={[styles.chirpActionText, { color: colors.textSecondary }]}>{chirp.honey}</Text>
                         </TouchableOpacity>
                       </View>
                     </View>
                     
-                    {/* Replies */}
-                    {comment.replies.length > 0 && (
+                    {chirp.replies.length > 0 && (
                       <View style={styles.repliesSection}>
                         <TouchableOpacity 
-                          style={styles.repliesToggle}
-                          onPress={() => handleToggleReplies(comment.id)}
+                          style={styles.replyToggleButton}
+                          onPress={() => handleToggleReplies(chirp.id)}
                         >
-                          <Text style={[styles.repliesToggleText, { color: colors.primary }]}>
-                            {collapsedReplies.has(comment.id) ? `View ${comment.replies.length} ${comment.replies.length === 1 ? 'reply' : 'replies'}` : `Hide ${comment.replies.length} ${comment.replies.length === 1 ? 'reply' : 'replies'}`}
+                          <Ionicons 
+                            name={collapsedReplies.has(chirp.id) ? "chevron-down" : "chevron-up"} 
+                            size={16} 
+                            color={colors.textSecondary} 
+                          />
+                          <Text style={[styles.replyToggleText, { color: colors.textSecondary }]}>
+                            {collapsedReplies.has(chirp.id) ? `Show ${chirp.replies.length} replies` : `Hide ${chirp.replies.length} replies`}
                           </Text>
                         </TouchableOpacity>
                         
-                        {!collapsedReplies.has(comment.id) && (
-                          <View style={styles.repliesList}>
-                            {comment.replies.map(reply => (
-                              <View key={reply.id} style={[styles.replyItem, { borderBottomColor: colors.border }]}>
-                                <View style={styles.replyMain}>
-                                  <Text style={[styles.replyAuthor, { color: colors.text }]}>{reply.author}</Text>
-                                  <Text style={[styles.replyText, { color: colors.text }]}>{reply.content}</Text>
-                                  <Text style={[styles.replyTime, { color: colors.textSecondary }]}>{reply.time}</Text>
-                                </View>
-                                
-                                <TouchableOpacity 
-                                  style={styles.replyLikeButton}
-                                  onPress={() => handleLikeReply(comment.id, reply.id)}
-                                >
-                                  <Ionicons 
-                                    name={reply.isLiked ? "heart" : "heart-outline"} 
-                                    size={14} 
-                                    color={reply.isLiked ? colors.error : colors.textSecondary} 
-                                  />
-                                  <Text style={[styles.replyLikeText, { color: colors.textSecondary }]}>{reply.likes}</Text>
-                                </TouchableOpacity>
-                              </View>
-                            ))}
+                        {!collapsedReplies.has(chirp.id) && chirp.replies.map((reply) => (
+                          <View key={reply.id} style={styles.replyContainer}>
+                            <View style={[styles.replyItem, { borderBottomColor: colors.border }]}>
+                              <Text style={[styles.replyAuthor, { color: colors.textSecondary }]}>{reply.author}</Text>
+                              <Text style={[styles.replyText, { color: colors.text }]}>{reply.content}</Text>
+                              <Text style={[styles.replyTime, { color: colors.textSecondary }]}>{reply.time}</Text>
+                            </View>
+                            
+                            <View style={styles.replyActions}>
+                              <TouchableOpacity 
+                                style={styles.replyActionButton}
+                                onPress={() => handleLikeReply(chirp.id, reply.id)}
+                              >
+                                <Ionicons 
+                                  name={reply.isLiked ? "heart" : "heart-outline"} 
+                                  size={14} 
+                                  color={reply.isLiked ? colors.error : colors.textSecondary} 
+                                />
+                                <Text style={[styles.replyActionText, { color: colors.textSecondary }]}>{reply.honey}</Text>
+                              </TouchableOpacity>
+                            </View>
                           </View>
-                        )}
+                        ))}
                       </View>
                     )}
                   </View>
@@ -458,20 +453,19 @@ const ProfileScreen = () => {
             </View>
           </ScrollView>
           
-          <View style={[styles.commentInputContainer, { borderTopColor: colors.border, backgroundColor: colors.surface }]}>
+          <View style={[styles.chirpInputContainer, { borderTopColor: colors.border, backgroundColor: colors.surface }]}>
             <TextInput
-              style={[styles.commentInput, { borderColor: colors.border, color: colors.text, backgroundColor: colors.background }]}
-              placeholder={replyingTo ? `Reply to ${comments.find(c => c.id === replyingTo)?.author}...` : "Add a comment..."}
+              style={[styles.chirpInput, { borderColor: colors.border, color: colors.text, backgroundColor: colors.background }]}
+              placeholder="Add a chirp..."
               placeholderTextColor={colors.textSecondary}
               value={newComment}
               onChangeText={setNewComment}
               multiline
               maxLength={200}
-              onFocus={() => replyingTo && setReplyingTo(null)} // Clear reply when focusing
             />
             <TouchableOpacity 
-              style={[styles.commentSendButton, newComment.trim() ? { backgroundColor: colors.primary } : { backgroundColor: colors.border }]}
-              onPress={handleAddComment}
+              style={[styles.chirpSendButton, newComment.trim() ? { backgroundColor: colors.primary } : { backgroundColor: colors.border }]}
+              onPress={handleAddChirp}
               disabled={!newComment.trim()}
             >
               <Ionicons 
@@ -858,29 +852,52 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontFamily: 'Quicksand_400Regular',
   },
-  commentsList: {
+  chirpsList: {
     paddingHorizontal: 16,
   },
-  commentItem: {
+  chirpContainer: {
+    marginBottom: 8,
+  },
+  chirpItem: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
     paddingVertical: 12,
     borderBottomWidth: 1,
   },
-  commentAuthor: {
+  chirpMain: {
+    flex: 1,
+  },
+  chirpAuthor: {
     fontSize: 14,
     fontWeight: '600',
     fontFamily: 'Quicksand_600SemiBold',
     marginBottom: 4,
   },
-  commentText: {
+  chirpText: {
     fontSize: 16,
     fontFamily: 'Quicksand_400Regular',
     marginBottom: 4,
   },
-  commentTime: {
+  chirpTime: {
     fontSize: 12,
     fontFamily: 'Quicksand_400Regular',
   },
-  commentInputContainer: {
+  chirpActions: {
+    marginLeft: 12,
+  },
+  chirpActionButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingVertical: 4,
+    paddingHorizontal: 8,
+  },
+  chirpActionText: {
+    fontSize: 14,
+    fontFamily: 'Quicksand_400Regular',
+  },
+  chirpInputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
@@ -888,7 +905,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     gap: 12,
   },
-  commentInput: {
+  chirpInput: {
     flex: 1,
     borderWidth: 1,
     borderRadius: 20,
@@ -898,7 +915,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Quicksand_400Regular',
     maxHeight: 80,
   },
-  commentSendButton: {
+  chirpSendButton: {
     width: 40,
     height: 40,
     borderRadius: 20,
@@ -985,6 +1002,53 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   replyLikeText: {
+    fontSize: 12,
+    fontFamily: 'Quicksand_400Regular',
+  },
+  replyToggleButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingVertical: 8,
+  },
+  replyToggleText: {
+    fontSize: 14,
+    fontFamily: 'Quicksand_600SemiBold',
+  },
+  replyContainer: {
+    paddingLeft: 20,
+  },
+  replyItem: {
+    paddingVertical: 8,
+    borderBottomWidth: 1,
+  },
+  replyAuthor: {
+    fontSize: 13,
+    fontFamily: 'Quicksand_600SemiBold',
+    marginBottom: 2,
+  },
+  replyText: {
+    fontSize: 14,
+    fontFamily: 'Quicksand_400Regular',
+    marginBottom: 2,
+  },
+  replyTime: {
+    fontSize: 11,
+    fontFamily: 'Quicksand_400Regular',
+  },
+  replyActions: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    marginTop: 4,
+  },
+  replyActionButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+    paddingVertical: 2,
+    paddingHorizontal: 6,
+  },
+  replyActionText: {
     fontSize: 12,
     fontFamily: 'Quicksand_400Regular',
   },

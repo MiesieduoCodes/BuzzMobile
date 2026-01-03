@@ -97,7 +97,7 @@ const SplashScreen = () => {
         <Text style={styles.appName}>Buzz</Text>
         
         {/* Tagline */}
-        <Text style={styles.tagline}>Connect, Chat, Call</Text>
+        <Text style={styles.tagline}>Where Hives come Alive!</Text>
       </Animated.View>
       
       {/* Loading Indicator */}
