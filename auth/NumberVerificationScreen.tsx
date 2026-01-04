@@ -5,6 +5,7 @@ import { StackParamList } from '../types/navigation';
 import { useFonts } from 'expo-font';
 import { Quicksand_400Regular, Quicksand_600SemiBold, Quicksand_700Bold } from '@expo-google-fonts/quicksand';
 import { PhoneAuthProvider, signInWithCredential } from 'firebase/auth';
+import { FirebaseRecaptchaVerifierModal } from 'expo-firebase-recaptcha';
 import { auth } from '../firebase';
 
 const { width, height } = Dimensions.get('window');
@@ -27,14 +28,76 @@ const NumberVerificationScreen = () => {
   const [isVerified, setIsVerified] = useState(false);
   const [verificationId, setVerificationId] = useState<string | null>(null);
   
+  // Firebase reCAPTCHA verifier
+  const recaptchaVerifier = useRef<FirebaseRecaptchaVerifierModal>(null);
+  
   // For now, we'll use a mock verification ID for testing
   useEffect(() => {
-    // Auto-generate verification ID for test numbers
-    if (phoneNumber.includes('+2348012345678')) {
-      setVerificationId('test-verification-id');
-      showToastMessage('Test mode: Use code 123456 for verification');
+    // Auto-generate verification ID for any phone number
+    if (phoneNumber) {
+      // Special handling for your test number
+      if (phoneNumber === '+2349060462206') {
+        console.log('Test number detected, using mock verification');
+        setVerificationId('mock-verification-id');
+        showToastMessage('Test mode: Use code 123456 for verification');
+        return;
+      }
+      
+      // Delay to ensure reCAPTCHA is ready
+      setTimeout(() => {
+        if (recaptchaVerifier.current) {
+          console.log('Attempting real verification...');
+          sendRealVerificationCode();
+        } else {
+          console.log('reCAPTCHA not ready, using mock');
+          setVerificationId('mock-verification-id');
+          showToastMessage('Test mode: Use code 123456 for verification');
+        }
+      }, 1000);
     }
   }, [phoneNumber]);
+  
+  const sendRealVerificationCode = async () => {
+    if (!recaptchaVerifier.current) return;
+    
+    try {
+      console.log('Sending verification to:', phoneNumber);
+      const provider = new PhoneAuthProvider(auth);
+      const id = await provider.verifyPhoneNumber(
+        phoneNumber,
+        recaptchaVerifier.current
+      );
+      setVerificationId(id);
+      console.log('Verification ID generated:', id);
+      
+      // Check if this is a test number
+      if (phoneNumber === '+2349060462206') {
+        showToastMessage('Test number detected! SMS may not work. Try code: 123456');
+      } else {
+        showToastMessage('Verification code sent! Check your messages 📱');
+      }
+    } catch (error: any) {
+      console.error('Real verification error:', error);
+      console.error('Error code:', error.code);
+      console.error('Error message:', error.message);
+      
+      // Check for specific error types
+      if (error.code === 'auth/invalid-phone-number') {
+        showToastMessage('Invalid phone number format');
+      } else if (error.code === 'auth/quota-exceeded') {
+        showToastMessage('SMS quota exceeded. Try again later.');
+      } else if (error.code === 'auth/too-many-requests') {
+        showToastMessage('Too many requests. Try again later.');
+      } else if (error.code === 'ERR_FIREBASE_RECAPTCHA_CANCEL') {
+        showToastMessage('reCAPTCHA cancelled. Please try again.');
+      } else {
+        // Fall back to mock verification
+        setVerificationId('mock-verification-id');
+        showToastMessage('Test mode: Use code 123456 for verification');
+      }
+    }
+  };
+  
   const [fontsLoaded] = useFonts({
     Quicksand_400Regular,
     Quicksand_600SemiBold,
@@ -91,25 +154,54 @@ const NumberVerificationScreen = () => {
       setIsVerifying(true);
       
       try {
-        // Create credential with verification ID and code
-        const credential = PhoneAuthProvider.credential(verificationId, code);
-        
-        // Sign in with credential
-        await signInWithCredential(auth, credential);
-        
-        setIsVerifying(false);
-        setIsVerified(true);
-        showToastMessage('Phone number verified successfully!');
-        
-        // Navigate to home screen after 2 seconds
-        setTimeout(() => {
-          navigation.navigate('Home');
-        }, 2000);
+        // Try real Firebase verification first
+        if (verificationId !== 'mock-verification-id') {
+          const credential = PhoneAuthProvider.credential(verificationId, code);
+          await signInWithCredential(auth, credential);
+          
+          setIsVerifying(false);
+          setIsVerified(true);
+          showToastMessage('Phone number verified successfully!');
+          
+          // Navigate to home screen after 2 seconds
+          setTimeout(() => {
+            navigation.navigate('Home');
+          }, 2000);
+        } else {
+          // Mock verification for testing
+          if (code === '123456') {
+            setTimeout(() => {
+              setIsVerifying(false);
+              setIsVerified(true);
+              showToastMessage('Phone number verified successfully!');
+              
+              setTimeout(() => {
+                navigation.navigate('Home');
+              }, 2000);
+            }, 1500);
+          } else {
+            setIsVerifying(false);
+            showToastMessage('Invalid verification code. Use 123456 for testing.');
+          }
+        }
       } catch (error: any) {
         setIsVerifying(false);
-        showToastMessage('Invalid verification code. Please try again.');
         console.error('Verification error:', error);
+        console.error('Error code:', error.code);
+        console.error('Error message:', error.message);
+        
+        if (verificationId === 'mock-verification-id') {
+          showToastMessage('Invalid verification code. Use 123456 for testing.');
+        } else if (error.code === 'auth/invalid-verification-code') {
+          showToastMessage('Invalid code. Check your SMS and try again.');
+        } else if (error.code === 'auth/code-expired') {
+          showToastMessage('Code expired. Request a new one.');
+        } else {
+          showToastMessage('Verification failed. Please try again.');
+        }
       }
+    } else {
+      showToastMessage('Please enter all 6 digits');
     }
   };
 
@@ -119,40 +211,47 @@ const NumberVerificationScreen = () => {
     setIsResending(true);
     setResendCountdown(30); // 30 second countdown
     
-    // For test numbers, simulate sending new code
-    if (phoneNumber.includes('+2348012345678')) {
+    // Try real Firebase verification first
+    if (recaptchaVerifier.current) {
+      try {
+        const provider = new PhoneAuthProvider(auth);
+        const id = await provider.verifyPhoneNumber(
+          phoneNumber,
+          recaptchaVerifier.current
+        );
+        setVerificationId(id);
+        showToastMessage("New verification code sent! Check your messages 📱");
+        
+        // Start countdown timer
+        const countdownInterval = setInterval(() => {
+          setResendCountdown((prev) => {
+            if (prev <= 1) {
+              clearInterval(countdownInterval);
+              setIsResending(false);
+              return 0;
+            }
+            return prev - 1;
+          });
+        }, 1000);
+      } catch (error: any) {
+        console.error('Resend error:', error);
+        // Fall back to mock
+        setTimeout(() => {
+          setVerificationId('mock-verification-id');
+          showToastMessage("Test mode: Use code 123456 📱");
+          setIsResending(false);
+          setResendCountdown(0);
+        }, 1000);
+      }
+    } else {
+      // Fall back to mock verification
       setTimeout(() => {
-        setVerificationId('test-verification-id');
-        showToastMessage("New verification code sent! Use 123456 📱");
+        setVerificationId('mock-verification-id');
+        showToastMessage("Test mode: Use code 123456 📱");
         setIsResending(false);
         setResendCountdown(0);
       }, 1000);
-      return;
     }
-    
-    try {
-      // TODO: Add real Firebase reCAPTCHA when available
-      showToastMessage('Real phone verification coming soon!');
-      setIsResending(false);
-      setResendCountdown(0);
-    } catch (error: any) {
-      showToastMessage('Failed to send verification code. Please try again.');
-      console.error('Resend error:', error);
-      setIsResending(false);
-      setResendCountdown(0);
-    }
-    
-    // Start countdown timer
-    const countdownInterval = setInterval(() => {
-      setResendCountdown((prev) => {
-        if (prev <= 1) {
-          clearInterval(countdownInterval);
-          setIsResending(false);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
   };
 
   const handleChangePhone = () => {
@@ -164,15 +263,27 @@ const NumberVerificationScreen = () => {
   useEffect(() => {
     const sendInitialCode = async () => {
       if (!verificationId) {
-        // For test numbers, auto-generate verification ID
-        if (phoneNumber.includes('+2348012345678')) {
-          setVerificationId('test-verification-id');
+        // Try real Firebase verification first
+        if (recaptchaVerifier.current) {
+          try {
+            const provider = new PhoneAuthProvider(auth);
+            const id = await provider.verifyPhoneNumber(
+              phoneNumber,
+              recaptchaVerifier.current
+            );
+            setVerificationId(id);
+            showToastMessage('Verification code sent! Check your messages 📱');
+          } catch (error: any) {
+            console.error('Initial send error:', error);
+            // Fall back to mock verification
+            setVerificationId('mock-verification-id');
+            showToastMessage('Test mode: Use code 123456 for verification');
+          }
+        } else {
+          // Fall back to mock verification
+          setVerificationId('mock-verification-id');
           showToastMessage('Test mode: Use code 123456 for verification');
-          return;
         }
-        
-        // TODO: Add real Firebase phone verification when reCAPTCHA is fixed
-        showToastMessage('Real phone verification coming soon!');
       }
     };
 
@@ -182,6 +293,13 @@ const NumberVerificationScreen = () => {
   return (
     <View style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="#fff" />
+      
+      {/* Firebase reCAPTCHA Modal */}
+      <FirebaseRecaptchaVerifierModal
+        ref={recaptchaVerifier}
+        firebaseConfig={auth.app.options}
+        attemptInvisibleVerification={false}
+      />
       
       {/* Toast Notification */}
       {showToast && (
@@ -212,6 +330,22 @@ const NumberVerificationScreen = () => {
         {/* Subtitle */}
         <Text style={styles.subtitle}>We sent a 6-digit code to</Text>
         <Text style={styles.phoneNumber}>{phoneNumber}</Text>
+        
+        {/* Manual Trigger Button */}
+        {verificationId === 'mock-verification-id' && (
+          <TouchableOpacity 
+            style={styles.manualTriggerButton}
+            onPress={() => {
+              if (recaptchaVerifier.current) {
+                sendRealVerificationCode();
+              } else {
+                showToastMessage('reCAPTCHA not ready yet');
+              }
+            }}
+          >
+            <Text style={styles.manualTriggerText}>Try Real SMS Verification</Text>
+          </TouchableOpacity>
+        )}
 
         {/* Code Input Boxes */}
         <View style={styles.codeInputContainer}>
@@ -484,6 +618,21 @@ const styles = StyleSheet.create({
     color: '#666',
     textAlign: 'center',
     fontFamily: 'Quicksand_400Regular',
+  },
+  // Manual trigger button styles
+  manualTriggerButton: {
+    backgroundColor: '#FFB800',
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: 12,
+    marginTop: 16,
+    alignSelf: 'center',
+  },
+  manualTriggerText: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: '600',
+    fontFamily: 'Quicksand_600SemiBold',
   },
 });
 
