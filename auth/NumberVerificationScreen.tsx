@@ -5,7 +5,6 @@ import { StackParamList } from '../types/navigation';
 import { useFonts } from 'expo-font';
 import { Quicksand_400Regular, Quicksand_600SemiBold, Quicksand_700Bold } from '@expo-google-fonts/quicksand';
 import { PhoneAuthProvider, signInWithCredential } from 'firebase/auth';
-import { FirebaseRecaptchaVerifierModal } from 'expo-firebase-recaptcha';
 import { auth } from '../firebase';
 
 const { width, height } = Dimensions.get('window');
@@ -28,8 +27,14 @@ const NumberVerificationScreen = () => {
   const [isVerified, setIsVerified] = useState(false);
   const [verificationId, setVerificationId] = useState<string | null>(null);
   
-  // Firebase reCAPTCHA verifier
-  const recaptchaVerifier = useRef<FirebaseRecaptchaVerifierModal>(null);
+  // For now, we'll use a mock verification ID for testing
+  useEffect(() => {
+    // Auto-generate verification ID for test numbers
+    if (phoneNumber.includes('+2348012345678')) {
+      setVerificationId('test-verification-id');
+      showToastMessage('Test mode: Use code 123456 for verification');
+    }
+  }, [phoneNumber]);
   const [fontsLoaded] = useFonts({
     Quicksand_400Regular,
     Quicksand_600SemiBold,
@@ -109,24 +114,32 @@ const NumberVerificationScreen = () => {
   };
 
   const handleResendCode = async () => {
-    if (isResending || !recaptchaVerifier.current) return;
+    if (isResending) return;
     
     setIsResending(true);
     setResendCountdown(30); // 30 second countdown
     
+    // For test numbers, simulate sending new code
+    if (phoneNumber.includes('+2348012345678')) {
+      setTimeout(() => {
+        setVerificationId('test-verification-id');
+        showToastMessage("New verification code sent! Use 123456 📱");
+        setIsResending(false);
+        setResendCountdown(0);
+      }, 1000);
+      return;
+    }
+    
     try {
-      // Send new verification code
-      const provider = new PhoneAuthProvider(auth);
-      const id = await provider.verifyPhoneNumber(
-        phoneNumber,
-        recaptchaVerifier.current
-      );
-      setVerificationId(id);
-      
-      showToastMessage("New verification code sent! Check your messages 📱");
+      // TODO: Add real Firebase reCAPTCHA when available
+      showToastMessage('Real phone verification coming soon!');
+      setIsResending(false);
+      setResendCountdown(0);
     } catch (error: any) {
       showToastMessage('Failed to send verification code. Please try again.');
       console.error('Resend error:', error);
+      setIsResending(false);
+      setResendCountdown(0);
     }
     
     // Start countdown timer
@@ -150,19 +163,16 @@ const NumberVerificationScreen = () => {
   // Send initial verification code when component mounts
   useEffect(() => {
     const sendInitialCode = async () => {
-      if (recaptchaVerifier.current && !verificationId) {
-        try {
-          const provider = new PhoneAuthProvider(auth);
-          const id = await provider.verifyPhoneNumber(
-            phoneNumber,
-            recaptchaVerifier.current
-          );
-          setVerificationId(id);
-          showToastMessage('Verification code sent! 📱');
-        } catch (error: any) {
-          showToastMessage('Failed to send verification code. Please try again.');
-          console.error('Initial send error:', error);
+      if (!verificationId) {
+        // For test numbers, auto-generate verification ID
+        if (phoneNumber.includes('+2348012345678')) {
+          setVerificationId('test-verification-id');
+          showToastMessage('Test mode: Use code 123456 for verification');
+          return;
         }
+        
+        // TODO: Add real Firebase phone verification when reCAPTCHA is fixed
+        showToastMessage('Real phone verification coming soon!');
       }
     };
 
@@ -172,13 +182,6 @@ const NumberVerificationScreen = () => {
   return (
     <View style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="#fff" />
-      
-      {/* Firebase reCAPTCHA Modal */}
-      <FirebaseRecaptchaVerifierModal
-        ref={recaptchaVerifier}
-        firebaseConfig={auth.app.options}
-        attemptInvisibleVerification={false}
-      />
       
       {/* Toast Notification */}
       {showToast && (
