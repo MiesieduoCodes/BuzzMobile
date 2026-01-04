@@ -383,7 +383,7 @@ const ProfileScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingTop: 30,
+    paddingTop: 25,
   },
   header: {
     flexDirection: 'row',

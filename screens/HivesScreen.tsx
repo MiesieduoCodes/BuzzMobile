@@ -277,21 +277,24 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
+    marginRight: 16,
   },
   hiveInfo: {
     flex: 1,
+    justifyContent: 'space-between',
+    paddingVertical: 4,
   },
   hiveName: {
     fontSize: 18,
     fontWeight: '600',
     color: '#1B1B1B',
-    marginBottom: 4,
+    marginBottom: 8,
     fontFamily: 'Quicksand_600SemiBold',
   },
   hiveDescription: {
     fontSize: 14,
     color: '#666',
-    marginBottom: 8,
+    marginBottom: 12,
     fontFamily: 'Quicksand_400Regular',
   },
   hiveStats: {
@@ -301,7 +304,7 @@ const styles = StyleSheet.create({
   memberCount: {
     fontSize: 12,
     color: '#999',
-    marginRight: 12,
+    marginRight: 16,
     fontFamily: 'Quicksand_400Regular',
   },
   energyBar: {
@@ -309,7 +312,7 @@ const styles = StyleSheet.create({
     height: 6,
     backgroundColor: '#f0f0f0',
     borderRadius: 3,
-    marginRight: 8,
+    marginRight: 12,
     overflow: 'hidden',
   },
   energyFill: {

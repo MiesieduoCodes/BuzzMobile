@@ -1,10 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, Image, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, Image, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
 import { useNavigation, NavigationProp, useRoute, RouteProp } from '@react-navigation/native';
 import { StackParamList } from '../types/navigation';
 import { useFonts } from 'expo-font';
 import { Quicksand_400Regular, Quicksand_600SemiBold, Quicksand_700Bold } from '@expo-google-fonts/quicksand';
 import { useTheme } from '../contexts/ThemeContext';
+import { useTranslation } from '../contexts/TranslationContext';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 interface Message {
@@ -15,6 +16,8 @@ interface Message {
   avatar?: string;
   isVoiceMessage?: boolean;
   voiceDuration?: number;
+  translatedText?: string;
+  isTranslating?: boolean;
 }
 
 type ChatScreenRouteProp = RouteProp<StackParamList, 'PrivateBuzz'>;
@@ -28,6 +31,8 @@ const ChatScreen = () => {
     Quicksand_600SemiBold,
     Quicksand_700Bold,
   });
+
+  const { selectedLanguage, autoTranslate, translateText, isTranslating } = useTranslation();
 
   // Mock chat data - in real app this would come from route params or API
   const [chatUser] = useState({
@@ -168,6 +173,56 @@ const ChatScreen = () => {
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
+  const toggleTranslation = (messageId: string) => {
+    setMessages(prevMessages => 
+      prevMessages.map(msg => {
+        if (msg.id === messageId) {
+          return { ...msg, translatedText: undefined };
+        }
+        return msg;
+      })
+    );
+  };
+
+  const translateMessage = async (messageId: string) => {
+    const message = messages.find(msg => msg.id === messageId);
+    if (!message || message.sender === 'me') return;
+
+    // Set translating state
+    setMessages(prevMessages => 
+      prevMessages.map(msg => 
+        msg.id === messageId ? { ...msg, isTranslating: true } : msg
+      )
+    );
+
+    try {
+      const translated = await translateText(message.text);
+      setMessages(prevMessages => 
+        prevMessages.map(msg => 
+          msg.id === messageId ? { ...msg, translatedText: translated, isTranslating: false } : msg
+        )
+      );
+    } catch (error) {
+      console.error('Translation error:', error);
+      setMessages(prevMessages => 
+        prevMessages.map(msg => 
+          msg.id === messageId ? { ...msg, isTranslating: false } : msg
+        )
+      );
+    }
+  };
+
+  // Auto-translate messages when autoTranslate is enabled or language changes
+  useEffect(() => {
+    if (autoTranslate && selectedLanguage.code !== 'en') {
+      messages.forEach(message => {
+        if (message.sender === 'other' && !message.translatedText && !message.isTranslating) {
+          translateMessage(message.id);
+        }
+      });
+    }
+  }, [autoTranslate, selectedLanguage]);
+
   const renderMessage = ({ item }: { item: Message }) => (
     <View style={[styles.messageContainer, item.sender === 'me' ? styles.myMessage : styles.otherMessage]}>
       {item.sender === 'other' && (
@@ -213,9 +268,25 @@ const ChatScreen = () => {
           </TouchableOpacity>
         ) : (
           <>
-            <Text style={[styles.messageText, { color: item.sender === 'me' ? '#fff' : colors.text }]}>
-              {item.text}
-            </Text>
+            <View style={styles.messageTextContainer}>
+              <Text style={[styles.messageText, { color: item.sender === 'me' ? '#fff' : colors.text }]}>
+                {item.isTranslating ? (
+                  <ActivityIndicator size="small" color={item.sender === 'me' ? '#fff' : colors.primary} />
+                ) : (
+                  (item.translatedText && autoTranslate && item.sender === 'other') ? item.translatedText : item.text
+                )}
+              </Text>
+              {item.sender === 'other' && autoTranslate && item.translatedText && (
+                <TouchableOpacity 
+                  style={styles.originalTextButton}
+                  onPress={() => toggleTranslation(item.id)}
+                >
+                  <Text style={[styles.originalTextText, { color: colors.textSecondary }]}>
+                    Show original
+                  </Text>
+                </TouchableOpacity>
+              )}
+            </View>
             <Text style={[styles.messageTime, { color: item.sender === 'me' ? 'rgba(255,255,255,0.7)' : colors.textSecondary }]}>
               {item.time}
             </Text>
@@ -493,6 +564,19 @@ const styles = StyleSheet.create({
   },
   otherVoiceDuration: {
     color: '#FFB800',
+  },
+  // Translation styles
+  messageTextContainer: {
+    gap: 4,
+  },
+  originalTextButton: {
+    marginTop: 4,
+    alignSelf: 'flex-start',
+  },
+  originalTextText: {
+    fontSize: 12,
+    fontFamily: 'Quicksand_400Regular',
+    fontStyle: 'italic',
   },
 });
 

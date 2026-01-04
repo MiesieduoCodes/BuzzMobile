@@ -105,7 +105,7 @@ const UserProfileScreen = () => {
   };
 
   const handleMessage = () => {
-    Alert.alert('Message', `Opening chat with ${user.name}...`);
+    navigation.navigate('PrivateBuzz', { userId: 'user123' }); // Navigate to chat with this user
   };
 
   const handleBlock = () => {
@@ -387,6 +387,7 @@ const UserProfileScreen = () => {
 
 const styles = StyleSheet.create({
   container: {
+    paddingTop: 20,
     flex: 1,
   },
   header: {
@@ -396,7 +397,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 16,
     borderBottomWidth: 1,
-    paddingTop: 20,
+    paddingTop: 30,
   },
   headerTitle: {
     fontSize: 24,

@@ -18,6 +18,7 @@ import BeeHiveProScreen from './screens/BeeHiveProScreen';
 import ReadmeScreen from './screens/ReadmeScreen';
 import UserProfileScreen from './screens/UserProfileScreen';
 import { ThemeProvider } from './contexts/ThemeContext';
+import { TranslationProvider } from './contexts/TranslationContext';
 import { StackParamList } from './types/navigation';
 
 const Stack = createStackNavigator<StackParamList>();
@@ -57,7 +58,9 @@ export default function App() {
   return (
     <NavigationContainer>
       <ThemeProvider>
-        <AppNavigator />
+        <TranslationProvider>
+          <AppNavigator />
+        </TranslationProvider>
       </ThemeProvider>
     </NavigationContainer>
   );

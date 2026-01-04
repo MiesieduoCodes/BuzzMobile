@@ -7,6 +7,7 @@ import { Quicksand_400Regular, Quicksand_600SemiBold, Quicksand_700Bold } from '
 import { useTheme } from '../contexts/ThemeContext';
 import { useThemeStore } from '../stores/themeStore';
 import { allThemes } from '../constants/themes';
+import { useTranslation, SUPPORTED_LANGUAGES } from '../contexts/TranslationContext';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 const SettingsScreen = () => {
@@ -23,6 +24,9 @@ const SettingsScreen = () => {
   const [showThemesModal, setShowThemesModal] = React.useState(false);
   const [showPrivacyModal, setShowPrivacyModal] = React.useState(false);
   const [showNotificationsModal, setShowNotificationsModal] = React.useState(false);
+  const [showLanguageModal, setShowLanguageModal] = React.useState(false);
+  
+  const { selectedLanguage, autoTranslate, setLanguage, toggleAutoTranslate } = useTranslation();
 
   // Carousel scroll state
   const [currentCardIndex, setCurrentCardIndex] = React.useState(0);
@@ -175,6 +179,14 @@ const SettingsScreen = () => {
             <Text style={[styles.menuArrow, { color: colors.textSecondary }]}>›</Text>
           </TouchableOpacity>
           
+          <TouchableOpacity style={[styles.menuItem, { borderBottomColor: colors.border }]} onPress={() => setShowLanguageModal(true)}>
+            <Text style={[styles.menuItemText, { color: colors.text }]}>Language</Text>
+            <View style={styles.languageValue}>
+              <Text style={styles.languageFlag}>{selectedLanguage.flag}</Text>
+              <Text style={[styles.languageName, { color: colors.textSecondary }]}>{selectedLanguage.name}</Text>
+            </View>
+          </TouchableOpacity>
+          
           <TouchableOpacity style={[styles.menuItem, { borderBottomColor: colors.border }]} onPress={() => setShowThemesModal(true)}>
             <Text style={[styles.menuItemText, { color: colors.text }]}>Themes</Text>
             <Text style={[styles.menuArrow, { color: colors.textSecondary }]}>›</Text>
@@ -325,6 +337,69 @@ const SettingsScreen = () => {
                 );
               })}
             </ScrollView>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Language Modal */}
+      <Modal
+        visible={showLanguageModal}
+        animationType="slide"
+        presentationStyle="pageSheet"
+        onRequestClose={() => setShowLanguageModal(false)}
+      >
+        <View style={[styles.modalContainer, { backgroundColor: colors.background }]}>
+          <View style={[styles.modalHeader, { borderBottomColor: colors.border }]}>
+            <TouchableOpacity onPress={() => setShowLanguageModal(false)}>
+              <Text style={[styles.modalCancelText, { color: colors.primary }]}>Cancel</Text>
+            </TouchableOpacity>
+            <Text style={[styles.modalTitle, { color: colors.text }]}>Language</Text>
+            <View style={{ width: 40 }} />
+          </View>
+          <View style={styles.modalContent}>
+            <Text style={[styles.modalSectionTitle, { color: colors.text }]}>Select Language</Text>
+            <ScrollView showsVerticalScrollIndicator={false}>
+              {SUPPORTED_LANGUAGES.map((language) => {
+                const isSelected = selectedLanguage.code === language.code;
+                return (
+                  <TouchableOpacity
+                    key={language.code}
+                    style={[styles.languageOption, { borderBottomColor: colors.border }]}
+                    onPress={() => {
+                      setLanguage(language);
+                      setShowLanguageModal(false);
+                    }}
+                  >
+                    <View style={styles.languageOptionContent}>
+                      <Text style={styles.languageOptionFlag}>{language.flag}</Text>
+                      <View style={styles.languageOptionInfo}>
+                        <Text style={[styles.languageOptionName, { color: colors.text }]}>{language.name}</Text>
+                        <Text style={[styles.languageOptionCode, { color: colors.textSecondary }]}>{language.code.toUpperCase()}</Text>
+                      </View>
+                    </View>
+                    {isSelected && (
+                      <Ionicons name="checkmark" size={20} color={colors.primary} />
+                    )}
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+            
+            <View style={[styles.modalDivider, { borderBottomColor: colors.border }]} />
+            
+            <Text style={[styles.modalSectionTitle, { color: colors.text }]}>Auto-Translate</Text>
+            <TouchableOpacity
+              style={[styles.autoTranslateOption, { borderBottomColor: colors.border }]}
+              onPress={toggleAutoTranslate}
+            >
+              <View style={styles.autoTranslateContent}>
+                <Text style={[styles.autoTranslateText, { color: colors.text }]}>Automatically translate messages</Text>
+                <Text style={[styles.autoTranslateSubtext, { color: colors.textSecondary }]}>Translate incoming messages to your selected language</Text>
+              </View>
+              <View style={[styles.toggle, { backgroundColor: autoTranslate ? colors.primary : colors.border }]}>
+                <View style={[styles.toggleKnob, { transform: [{ translateX: autoTranslate ? 20 : 0 }], backgroundColor: '#fff' }]} />
+              </View>
+            </TouchableOpacity>
           </View>
         </View>
       </Modal>
@@ -582,6 +657,86 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  // Language styles
+  languageValue: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  languageFlag: {
+    fontSize: 20,
+    marginRight: 8,
+  },
+  languageName: {
+    fontSize: 14,
+    fontFamily: 'Quicksand_400Regular',
+  },
+  languageOption: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 16,
+    paddingHorizontal: 20,
+    borderBottomWidth: 1,
+  },
+  languageOptionContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  languageOptionFlag: {
+    fontSize: 24,
+    marginRight: 16,
+  },
+  languageOptionInfo: {
+    flex: 1,
+  },
+  languageOptionName: {
+    fontSize: 16,
+    fontWeight: '500',
+    fontFamily: 'Quicksand_600SemiBold',
+    marginBottom: 2,
+  },
+  languageOptionCode: {
+    fontSize: 12,
+    fontFamily: 'Quicksand_400Regular',
+  },
+  modalDivider: {
+    height: 1,
+    marginVertical: 20,
+    borderBottomWidth: 1,
+  },
+  autoTranslateOption: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 16,
+    paddingHorizontal: 20,
+    borderBottomWidth: 1,
+  },
+  autoTranslateContent: {
+    flex: 1,
+  },
+  autoTranslateText: {
+    fontSize: 16,
+    fontWeight: '500',
+    fontFamily: 'Quicksand_600SemiBold',
+    marginBottom: 4,
+  },
+  autoTranslateSubtext: {
+    fontSize: 12,
+    fontFamily: 'Quicksand_400Regular',
+  },
+  toggle: {
+    width: 48,
+    height: 28,
+    borderRadius: 14,
+    justifyContent: 'center',
+    paddingHorizontal: 2,
+  },
+  toggleKnob: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
   },
 });
 

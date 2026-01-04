@@ -337,7 +337,7 @@ const MomentsScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingTop: 30,
+    paddingTop: 25,
   },
   header: {
     flexDirection: 'row',
@@ -415,12 +415,14 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
+    marginRight: 12,
   },
   authorAvatarContainer: {
     // No additional styles needed - uses authorAvatar styles
   },
   momentMeta: {
     flex: 1,
+    marginBottom: 4,
   },
   authorName: {
     fontSize: 14,
@@ -440,6 +442,7 @@ const styles = StyleSheet.create({
   momentContent: {
     fontSize: 16,
     lineHeight: 22,
+    marginTop: 8,
     marginBottom: 12,
     fontFamily: 'Quicksand_400Regular',
   },
