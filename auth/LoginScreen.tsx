@@ -26,8 +26,9 @@ const LoginScreen = () => {
   }
 
   const handleContinue = () => {
-    // Navigate to number verification screen
-    navigation.navigate('NumberVerification');
+    // Navigate to number verification screen with phone number
+    const fullPhoneNumber = countryCode + phoneNumber.replace(/[^0-9]/g, '');
+    navigation.navigate('NumberVerification', { phoneNumber: fullPhoneNumber });
   };
 
   const handleGoogleLogin = () => {

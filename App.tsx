@@ -19,6 +19,7 @@ import ReadmeScreen from './screens/ReadmeScreen';
 import UserProfileScreen from './screens/UserProfileScreen';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { TranslationProvider } from './contexts/TranslationContext';
+import { AuthProvider } from './contexts/AuthContext';
 import { StackParamList } from './types/navigation';
 
 const Stack = createStackNavigator<StackParamList>();
@@ -59,7 +60,9 @@ export default function App() {
     <NavigationContainer>
       <ThemeProvider>
         <TranslationProvider>
-          <AppNavigator />
+          <AuthProvider>
+            <AppNavigator />
+          </AuthProvider>
         </TranslationProvider>
       </ThemeProvider>
     </NavigationContainer>

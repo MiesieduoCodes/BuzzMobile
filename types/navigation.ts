@@ -2,7 +2,7 @@ export type StackParamList = {
   Splash: undefined;
   Onboarding: undefined;
   Login: undefined;
-  NumberVerification: undefined;
+  NumberVerification: { phoneNumber: string };
   Home: undefined;
   BuzzChat: undefined;
   Hives: undefined;

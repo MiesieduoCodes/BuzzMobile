@@ -1,17 +1,24 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, TextInput, Image, StatusBar, Dimensions, Animated } from 'react-native';
-import { useNavigation, NavigationProp } from '@react-navigation/native';
+import { View, Text, StyleSheet, TouchableOpacity, TextInput, Image, StatusBar, Dimensions, Animated, Alert } from 'react-native';
+import { useNavigation, NavigationProp, useRoute, RouteProp } from '@react-navigation/native';
 import { StackParamList } from '../types/navigation';
 import { useFonts } from 'expo-font';
 import { Quicksand_400Regular, Quicksand_600SemiBold, Quicksand_700Bold } from '@expo-google-fonts/quicksand';
+import { PhoneAuthProvider, signInWithCredential } from 'firebase/auth';
+import { FirebaseRecaptchaVerifierModal } from 'expo-firebase-recaptcha';
+import { auth } from '../firebase';
 
 const { width, height } = Dimensions.get('window');
 
+type NumberVerificationRouteProp = RouteProp<StackParamList, 'NumberVerification'>;
+
 const NumberVerificationScreen = () => {
   const navigation = useNavigation<NavigationProp<StackParamList>>();
+  const route = useRoute<NumberVerificationRouteProp>();
+  const { phoneNumber } = route.params || { phoneNumber: '+2348012345678' }; // Get phone number from route params
+  
   const [verificationCode, setVerificationCode] = useState(['', '', '', '', '', '']);
   const inputRefs = useRef<(TextInput | null)[]>([]);
-  const [phoneNumber] = useState('+234••••••••1234'); // This would come from previous screen
   const [isVerifying, setIsVerifying] = useState(false);
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
@@ -19,6 +26,10 @@ const NumberVerificationScreen = () => {
   const [isResending, setIsResending] = useState(false);
   const [resendCountdown, setResendCountdown] = useState(0);
   const [isVerified, setIsVerified] = useState(false);
+  const [verificationId, setVerificationId] = useState<string | null>(null);
+  
+  // Firebase reCAPTCHA verifier
+  const recaptchaVerifier = useRef<FirebaseRecaptchaVerifierModal>(null);
   const [fontsLoaded] = useFonts({
     Quicksand_400Regular,
     Quicksand_600SemiBold,
@@ -69,29 +80,54 @@ const NumberVerificationScreen = () => {
     }
   };
 
-  const handleVerify = () => {
+  const handleVerify = async () => {
     const code = verificationCode.join('');
-    if (code.length === 6) {
+    if (code.length === 6 && verificationId) {
       setIsVerifying(true);
       
-      // Simulate verification process with 3-second timer
-      setTimeout(() => {
+      try {
+        // Create credential with verification ID and code
+        const credential = PhoneAuthProvider.credential(verificationId, code);
+        
+        // Sign in with credential
+        await signInWithCredential(auth, credential);
+        
         setIsVerifying(false);
         setIsVerified(true);
+        showToastMessage('Phone number verified successfully!');
         
         // Navigate to home screen after 2 seconds
         setTimeout(() => {
           navigation.navigate('Home');
         }, 2000);
-      }, 3000);
+      } catch (error: any) {
+        setIsVerifying(false);
+        showToastMessage('Invalid verification code. Please try again.');
+        console.error('Verification error:', error);
+      }
     }
   };
 
-  const handleResendCode = () => {
-    if (isResending) return;
+  const handleResendCode = async () => {
+    if (isResending || !recaptchaVerifier.current) return;
     
     setIsResending(true);
-    setResendCountdown(5); // 30 second countdown
+    setResendCountdown(30); // 30 second countdown
+    
+    try {
+      // Send new verification code
+      const provider = new PhoneAuthProvider(auth);
+      const id = await provider.verifyPhoneNumber(
+        phoneNumber,
+        recaptchaVerifier.current
+      );
+      setVerificationId(id);
+      
+      showToastMessage("New verification code sent! Check your messages 📱");
+    } catch (error: any) {
+      showToastMessage('Failed to send verification code. Please try again.');
+      console.error('Resend error:', error);
+    }
     
     // Start countdown timer
     const countdownInterval = setInterval(() => {
@@ -99,10 +135,6 @@ const NumberVerificationScreen = () => {
         if (prev <= 1) {
           clearInterval(countdownInterval);
           setIsResending(false);
-          
-          // Show toast message
-          showToastMessage("New verification code sent! Check your messages 📱");
-          
           return 0;
         }
         return prev - 1;
@@ -115,9 +147,38 @@ const NumberVerificationScreen = () => {
     navigation.goBack();
   };
 
+  // Send initial verification code when component mounts
+  useEffect(() => {
+    const sendInitialCode = async () => {
+      if (recaptchaVerifier.current && !verificationId) {
+        try {
+          const provider = new PhoneAuthProvider(auth);
+          const id = await provider.verifyPhoneNumber(
+            phoneNumber,
+            recaptchaVerifier.current
+          );
+          setVerificationId(id);
+          showToastMessage('Verification code sent! 📱');
+        } catch (error: any) {
+          showToastMessage('Failed to send verification code. Please try again.');
+          console.error('Initial send error:', error);
+        }
+      }
+    };
+
+    sendInitialCode();
+  }, [phoneNumber]);
+
   return (
     <View style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="#fff" />
+      
+      {/* Firebase reCAPTCHA Modal */}
+      <FirebaseRecaptchaVerifierModal
+        ref={recaptchaVerifier}
+        firebaseConfig={auth.app.options}
+        attemptInvisibleVerification={false}
+      />
       
       {/* Toast Notification */}
       {showToast && (
