@@ -1,12 +1,15 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, Image, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, Image, KeyboardAvoidingView, Platform, ActivityIndicator, Alert } from 'react-native';
 import { useNavigation, NavigationProp, useRoute, RouteProp } from '@react-navigation/native';
 import { StackParamList } from '../types/navigation';
 import { useFonts } from 'expo-font';
 import { Quicksand_400Regular, Quicksand_600SemiBold, Quicksand_700Bold } from '@expo-google-fonts/quicksand';
 import { useTheme } from '../contexts/ThemeContext';
 import { useTranslation } from '../contexts/TranslationContext';
+import { useAuth } from '../contexts/AuthContext';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import BackendService, { Message as BackendMessage } from '../services/BackendService';
+import EmptyState from '../components/EmptyState';
 
 interface Message {
   id: string;
@@ -26,6 +29,7 @@ const ChatScreen = () => {
   const navigation = useNavigation<NavigationProp<StackParamList>>();
   const route = useRoute<ChatScreenRouteProp>();
   const { colors } = useTheme();
+  const { user } = useAuth();
   const [fontsLoaded] = useFonts({
     Quicksand_400Regular,
     Quicksand_600SemiBold,
@@ -33,58 +37,100 @@ const ChatScreen = () => {
   });
 
   const { selectedLanguage, autoTranslate, translateText, isTranslating } = useTranslation();
+  const { userId } = route.params || { userId: '' };
 
-  // Mock chat data - in real app this would come from route params or API
-  const [chatUser] = useState({
-    id: '1',
-    name: 'Sarah Johnson',
-    avatar: 'https://i.pravatar.cc/150?img=1',
-    status: 'buzzing',
-  });
+  // State for real data
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [chatUser, setChatUser] = useState<any>(null);
+  const [messageText, setMessageText] = useState('');
+  const [isSending, setIsSending] = useState(false);
 
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: '1',
-      text: 'Hey! How are you doing?',
-      sender: 'other',
-      time: '2:30 PM',
-      avatar: chatUser.avatar,
-    },
-    {
-      id: '2',
-      text: 'I\'m doing great! Just finished the project. How about you?',
-      sender: 'me',
-      time: '2:32 PM',
-    },
-    {
-      id: '3',
-      text: 'That\'s awesome! Congrats on finishing! 🎉',
-      sender: 'other',
-      time: '2:33 PM',
-      avatar: chatUser.avatar,
-    },
-    {
-      id: '4',
-      text: 'Thanks! Want to celebrate with coffee sometime this week?',
-      sender: 'me',
-      time: '2:35 PM',
-    },
-    {
-      id: '5',
-      text: 'Absolutely! How about Thursday afternoon?',
-      sender: 'other',
-      time: '2:36 PM',
-      avatar: chatUser.avatar,
-    },
-    {
-      id: '6',
-      text: 'Perfect! Thursday at 3 PM works for me ☕',
-      sender: 'me',
-      time: '2:38 PM',
-    },
-  ]);
+  // Load messages from backend
+  useEffect(() => {
+    if (user && userId) {
+      loadMessages();
+      loadChatUser();
+    }
+  }, [user, userId]);
 
-  const [newMessage, setNewMessage] = useState('');
+  const loadMessages = async () => {
+    try {
+      setLoading(true);
+      const backendMessages = await BackendService.getInstance().getMessages(userId);
+      
+      // Convert BackendMessage to Message format
+      const displayMessages = backendMessages.map(msg => ({
+        id: msg.id,
+        text: msg.text,
+        sender: msg.senderId === user?.uid ? 'me' as const : 'other' as const,
+        time: new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        avatar: msg.senderAvatar,
+        isVoiceMessage: msg.isVoiceMessage,
+        voiceDuration: msg.voiceDuration,
+      }));
+      
+      setMessages(displayMessages.reverse()); // Reverse to show newest at bottom
+    } catch (error) {
+      console.error('Error loading messages:', error);
+      Alert.alert('Error', 'Failed to load messages. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadChatUser = async () => {
+    try {
+      const userData = await BackendService.getInstance().getUser(userId);
+      if (userData) {
+        setChatUser({
+          id: userData.uid,
+          name: userData.displayName || 'Unknown User',
+          avatar: userData.photoURL || 'https://i.pravatar.cc/150?img=1',
+          status: userData.isOnline ? 'buzzing' : 'offline',
+        });
+      }
+    } catch (error) {
+      console.error('Error loading chat user:', error);
+      // Set default user data
+      setChatUser({
+        id: userId,
+        name: 'Unknown User',
+        avatar: 'https://i.pravatar.cc/150?img=1',
+        status: 'offline',
+      });
+    }
+  };
+
+  const sendMessage = async () => {
+    if (!messageText.trim() || !user || !userId) return;
+
+    try {
+      setIsSending(true);
+      const messageData = {
+        text: messageText.trim(),
+        senderId: user.uid,
+        senderName: user.displayName || 'Unknown',
+        senderAvatar: user.photoURL || 'https://i.pravatar.cc/150?img=1',
+        receiverId: userId,
+        timestamp: new Date(),
+        isRead: false,
+        isVoiceMessage: false,
+      };
+
+      await BackendService.getInstance().createMessage(messageData);
+      setMessageText('');
+      
+      // Reload messages to show the new one
+      loadMessages();
+    } catch (error) {
+      console.error('Error sending message:', error);
+      Alert.alert('Error', 'Failed to send message. Please try again.');
+    } finally {
+      setIsSending(false);
+    }
+  };
+
   const [isRecording, setIsRecording] = useState(false);
   const [isPlaying, setIsPlaying] = useState<string | null>(null);
   const [recordingDuration, setRecordingDuration] = useState(0);
@@ -117,16 +163,7 @@ const ChatScreen = () => {
   }, [isRecording]);
 
   const handleSendMessage = () => {
-    if (newMessage.trim()) {
-      const newMsg: Message = {
-        id: Date.now().toString(),
-        text: newMessage.trim(),
-        sender: 'me',
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      };
-      setMessages([...messages, newMsg]);
-      setNewMessage('');
-    }
+    sendMessage();
   };
 
   const handleVoiceMessage = () => {
@@ -351,8 +388,8 @@ const ChatScreen = () => {
             style={[styles.textInput, { color: colors.text, borderColor: colors.border }]}
             placeholder="Type a message..."
             placeholderTextColor={colors.textSecondary}
-            value={newMessage}
-            onChangeText={setNewMessage}
+            value={messageText}
+            onChangeText={setMessageText}
             multiline
             maxLength={500}
           />
@@ -362,14 +399,14 @@ const ChatScreen = () => {
           <TouchableOpacity 
             style={[
               styles.sendButton, 
-              { backgroundColor: newMessage.trim() ? colors.primary : colors.border },
-              newMessage.trim() ? styles.sendButtonActive : styles.sendButtonInactive,
+              { backgroundColor: messageText.trim() ? colors.primary : colors.border },
+              messageText.trim() ? styles.sendButtonActive : styles.sendButtonInactive,
               isRecording && styles.recordingButton
             ]}
-            onPress={newMessage.trim() ? handleSendMessage : handleVoiceMessage}
+            onPress={messageText.trim() ? handleSendMessage : handleVoiceMessage}
           >
             <Ionicons 
-              name={newMessage.trim() ? "send" : isRecording ? "stop" : "mic"} 
+              name={messageText.trim() ? "send" : isRecording ? "stop" : "mic"} 
               size={20} 
               color={
                 newMessage.trim() 

@@ -22,4 +22,5 @@ export type StackParamList = {
   Register: undefined;
   ForgotPassword: undefined;
   OTPVerification: undefined;
+  CreateHive: undefined;
 };

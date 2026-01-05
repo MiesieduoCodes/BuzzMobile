@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, Image, TextInput, Modal, ScrollView, Alert } from 'react-native';
 import { useNavigation, NavigationProp } from '@react-navigation/native';
 import { StackParamList } from '../types/navigation';
@@ -6,6 +6,9 @@ import { useFonts } from 'expo-font';
 import { Quicksand_400Regular, Quicksand_600SemiBold, Quicksand_700Bold } from '@expo-google-fonts/quicksand';
 import { useTheme } from '../contexts/ThemeContext';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import BackendService, { Hive as BackendHive } from '../services/BackendService';
+import { useAuth } from '../contexts/AuthContext';
+import EmptyState from '../components/EmptyState';
 
 interface Hive {
   id: string;
@@ -20,83 +23,70 @@ interface Hive {
 const HivesScreen = () => {
   const navigation = useNavigation<NavigationProp<StackParamList>>();
   const { colors } = useTheme();
+  const { user } = useAuth();
   const [fontsLoaded] = useFonts({
     Quicksand_400Regular,
     Quicksand_600SemiBold,
     Quicksand_700Bold,
   });
 
-  // Mock hive data
-  const [hives] = useState<Hive[]>([
-    {
-      id: '1',
-      name: 'Buzz Team',
-      members: 12,
-      energy: 75,
-      maxEnergy: 100,
-      description: 'Main development hive',
-      avatar: 'https://i.pravatar.cc/150?img=1',
-    },
-    {
-      id: '2',
-      name: 'Family Hive',
-      members: 5,
-      energy: 45,
-      maxEnergy: 100,
-      description: 'Close friends and family',
-      avatar: 'https://i.pravatar.cc/150?img=2',
-    },
-    {
-      id: '3',
-      name: 'Gaming Community',
-      members: 28,
-      energy: 89,
-      maxEnergy: 100,
-      description: 'Casual gaming discussions',
-      avatar: 'https://i.pravatar.cc/150?img=3',
-    },
-    {
-      id: '4',
-      name: 'Study Group',
-      members: 8,
-      energy: 62,
-      maxEnergy: 100,
-      description: 'Academic collaboration',
-      avatar: 'https://i.pravatar.cc/150?img=4',
-    },
-    {
-      id: '5',
-      name: 'Creative Minds',
-      members: 15,
-      energy: 34,
-      maxEnergy: 100,
-      description: 'Art and design sharing',
-      avatar: 'https://i.pravatar.cc/150?img=5',
-    },
-  ]);
-
+  // State for real data
+  const [hives, setHives] = useState<Hive[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [newHiveName, setNewHiveName] = useState('');
   const [newHiveDescription, setNewHiveDescription] = useState('');
   const [newHivePrivacy, setNewHivePrivacy] = useState<'public' | 'private'>('public');
 
-  const handleCreateHive = () => {
-    if (!newHiveName.trim()) {
-      Alert.alert('Error', 'Please enter a hive name');
-      return;
+  // Load hives from backend
+  useEffect(() => {
+    if (user) {
+      loadHives();
+    } else {
+      setLoading(false);
     }
+  }, [user]);
 
-    console.log('Creating hive:', {
-      name: newHiveName,
-      description: newHiveDescription,
-      privacy: newHivePrivacy,
-    });
+  const loadHives = async () => {
+    try {
+      setLoading(true);
+      const userHives = await BackendService.getInstance().getHives(user?.uid);
+      // Convert BackendHive[] to Hive[] for display
+      const displayHives = userHives.map(hive => ({
+        id: hive.id,
+        name: hive.name,
+        members: hive.members.length,
+        energy: hive.energy,
+        maxEnergy: hive.maxEnergy,
+        description: hive.description || '',
+        avatar: hive.avatar || 'https://i.pravatar.cc/150?img=1'
+      }));
+      setHives(displayHives);
+    } catch (error) {
+      console.error('Error loading hives:', error);
+      Alert.alert('Error', 'Failed to load hives. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    Alert.alert('Success', 'Hive created successfully!');
-    setShowCreateModal(false);
-    setNewHiveName('');
-    setNewHiveDescription('');
-    setNewHivePrivacy('public');
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await loadHives();
+    setRefreshing(false);
+  };
+
+  const handleCreateHive = () => {
+    navigation.navigate('CreateHive');
+  };
+
+  const handleJoinHive = (hiveId: string) => {
+    if (user) {
+      BackendService.getInstance().joinHive(hiveId, user.uid);
+      Alert.alert('Success', 'You joined the hive!');
+      loadHives();
+    }
   };
 
   if (!fontsLoaded) {
@@ -145,6 +135,23 @@ const HivesScreen = () => {
         keyExtractor={(item) => item.id}
         style={styles.hiveList}
         showsVerticalScrollIndicator={false}
+        ListEmptyComponent={
+          loading ? (
+            <View style={styles.loadingContainer}>
+              <Text style={[styles.loadingText, { color: colors.textSecondary }]}>
+                Loading hives...
+              </Text>
+            </View>
+          ) : (
+            <EmptyState
+              title="No Hives Yet"
+              subtitle="Create your first hive to start buzzing with friends!"
+              icon="bee"
+              actionText="Create Hive"
+              onAction={() => setShowCreateModal(true)}
+            />
+          )
+        }
       />
 
       {/* Create Hive Modal */}
@@ -404,6 +411,17 @@ const styles = StyleSheet.create({
     color: '#1B1B1B',
     marginLeft: 12,
     fontFamily: 'Quicksand_600SemiBold',
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingTop: 100,
+  },
+  loadingText: {
+    fontSize: 16,
+    color: '#666',
+    fontFamily: 'Quicksand_400Regular',
   },
   privacyOptionSubtext: {
     fontSize: 12,

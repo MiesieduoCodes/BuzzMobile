@@ -4,9 +4,10 @@ import { useNavigation, NavigationProp, useRoute, RouteProp } from '@react-navig
 import { StackParamList } from '../types/navigation';
 import { useFonts } from 'expo-font';
 import { Quicksand_400Regular, Quicksand_600SemiBold, Quicksand_700Bold } from '@expo-google-fonts/quicksand';
-import { PhoneAuthProvider, signInWithCredential } from 'firebase/auth';
+import { PhoneAuthProvider, signInWithCredential, signOut } from 'firebase/auth';
 import { FirebaseRecaptchaVerifierModal } from 'expo-firebase-recaptcha';
 import { auth } from '../firebase';
+import { useAuth } from '../contexts/AuthContext';
 
 const { width, height } = Dimensions.get('window');
 
@@ -16,6 +17,7 @@ const NumberVerificationScreen = () => {
   const navigation = useNavigation<NavigationProp<StackParamList>>();
   const route = useRoute<NumberVerificationRouteProp>();
   const { phoneNumber } = route.params || { phoneNumber: '+2348012345678' }; // Get phone number from route params
+  const { user, mockSignIn } = useAuth();
   
   const [verificationCode, setVerificationCode] = useState(['', '', '', '', '', '']);
   const inputRefs = useRef<(TextInput | null)[]>([]);
@@ -35,25 +37,10 @@ const NumberVerificationScreen = () => {
   useEffect(() => {
     // Auto-generate verification ID for any phone number
     if (phoneNumber) {
-      // Special handling for your test number
-      if (phoneNumber === '+2349060462206') {
-        console.log('Test number detected, using mock verification');
-        setVerificationId('mock-verification-id');
-        showToastMessage('Test mode: Use code 123456 for verification');
-        return;
-      }
-      
-      // Delay to ensure reCAPTCHA is ready
-      setTimeout(() => {
-        if (recaptchaVerifier.current) {
-          console.log('Attempting real verification...');
-          sendRealVerificationCode();
-        } else {
-          console.log('reCAPTCHA not ready, using mock');
-          setVerificationId('mock-verification-id');
-          showToastMessage('Test mode: Use code 123456 for verification');
-        }
-      }, 1000);
+      console.log('Setting up mock verification for:', phoneNumber);
+      setVerificationId('mock-verification-id');
+      showToastMessage('Test mode: Use code 123456 for verification');
+      return;
     }
   }, [phoneNumber]);
   
@@ -150,49 +137,62 @@ const NumberVerificationScreen = () => {
 
   const handleVerify = async () => {
     const code = verificationCode.join('');
+    console.log('Verification attempt:', { code, verificationId, phoneNumber });
+    
     if (code.length === 6 && verificationId) {
       setIsVerifying(true);
       
-      try {
-        // Try real Firebase verification first
-        if (verificationId !== 'mock-verification-id') {
-          const credential = PhoneAuthProvider.credential(verificationId, code);
-          await signInWithCredential(auth, credential);
-          
-          setIsVerifying(false);
-          setIsVerified(true);
-          showToastMessage('Phone number verified successfully!');
-          
-          // Navigate to home screen after 2 seconds
-          setTimeout(() => {
-            navigation.navigate('Home');
-          }, 2000);
-        } else {
-          // Mock verification for testing
+      // Check if using mock verification
+      if (verificationId === 'mock-verification-id') {
+        console.log('Using mock verification');
+        setTimeout(async () => {
           if (code === '123456') {
-            setTimeout(() => {
+            try {
+              console.log('Mock verification successful');
               setIsVerifying(false);
               setIsVerified(true);
               showToastMessage('Phone number verified successfully!');
               
+              // Use AuthContext mockSignIn
+              await mockSignIn(phoneNumber);
               setTimeout(() => {
                 navigation.navigate('Home');
-              }, 2000);
-            }, 1500);
+              }, 1000);
+            } catch (error) {
+              console.error('Mock authentication error:', error);
+              setIsVerifying(false);
+              showToastMessage('Authentication failed. Please try again.');
+            }
           } else {
+            console.log('Invalid code entered:', code);
             setIsVerifying(false);
             showToastMessage('Invalid verification code. Use 123456 for testing.');
           }
-        }
+        }, 1500);
+        return;
+      }
+      
+      // Try real Firebase verification
+      try {
+        console.log('Attempting real Firebase verification');
+        const credential = PhoneAuthProvider.credential(verificationId, code);
+        await signInWithCredential(auth, credential);
+        
+        setIsVerifying(false);
+        setIsVerified(true);
+        showToastMessage('Phone number verified successfully!');
+        
+        // Navigate to home screen after 2 seconds
+        setTimeout(() => {
+          navigation.navigate('Home');
+        }, 2000);
       } catch (error: any) {
         setIsVerifying(false);
         console.error('Verification error:', error);
         console.error('Error code:', error.code);
         console.error('Error message:', error.message);
         
-        if (verificationId === 'mock-verification-id') {
-          showToastMessage('Invalid verification code. Use 123456 for testing.');
-        } else if (error.code === 'auth/invalid-verification-code') {
+        if (error.code === 'auth/invalid-verification-code') {
           showToastMessage('Invalid code. Check your SMS and try again.');
         } else if (error.code === 'auth/code-expired') {
           showToastMessage('Code expired. Request a new one.');
@@ -294,7 +294,7 @@ const NumberVerificationScreen = () => {
     <View style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="#fff" />
       
-      {/* Firebase reCAPTCHA Modal */}
+      {/* Firebase reCAPTCHA Modal - Only show when needed */}
       <FirebaseRecaptchaVerifierModal
         ref={recaptchaVerifier}
         firebaseConfig={auth.app.options}
