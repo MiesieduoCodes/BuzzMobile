@@ -371,6 +371,20 @@ const ChatScreen = () => {
           style={styles.messagesList}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.messagesContent}
+          ListEmptyComponent={
+            loading ? (
+              <View style={styles.loadingContainer}>
+                <ActivityIndicator size="large" color={colors.primary} />
+                <Text style={[styles.loadingText, { color: colors.textSecondary }]}>Loading messages...</Text>
+              </View>
+            ) : (
+              <EmptyState
+                title="No Messages Yet"
+                subtitle="Start the conversation with a friendly buzz!"
+                icon="chatbubble-outline"
+              />
+            )
+          }
         />
       </KeyboardAvoidingView>
 
@@ -409,7 +423,7 @@ const ChatScreen = () => {
               name={messageText.trim() ? "send" : isRecording ? "stop" : "mic"} 
               size={20} 
               color={
-                newMessage.trim() 
+                messageText.trim() 
                   ? '#fff' 
                   : isRecording 
                     ? '#ff4444' 
@@ -567,6 +581,18 @@ const styles = StyleSheet.create({
   sendButtonInactive: {
   },
   recordingButton: {
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingTop: 100,
+  },
+  loadingText: {
+    fontSize: 16,
+    color: '#666',
+    marginTop: 16,
+    fontFamily: 'Quicksand_400Regular',
   },
   voiceMessageContainer: {
     flexDirection: 'row',
