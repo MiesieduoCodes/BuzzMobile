@@ -1,10 +1,13 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, Image, ScrollView, StatusBar, Animated, Alert } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, Image, ScrollView, StatusBar, Animated, Alert, ActivityIndicator } from 'react-native';
 import { useNavigation, NavigationProp } from '@react-navigation/native';
 import { StackParamList } from '../types/navigation';
 import { useFonts } from 'expo-font';
 import { Quicksand_400Regular, Quicksand_600SemiBold, Quicksand_700Bold } from '@expo-google-fonts/quicksand';
 import { useTheme } from '../contexts/ThemeContext';
+import { useAuth } from '../contexts/AuthContext';
+import BackendService from '../services/BackendService';
+import EmptyState from '../components/EmptyState';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import ChirpsDrawer from '../components/ChirpsDrawer';
 import * as Haptics from 'expo-haptics';
@@ -12,60 +15,49 @@ import * as Haptics from 'expo-haptics';
 const ProfileScreen = () => {
   const navigation = useNavigation<NavigationProp<StackParamList>>();
   const { colors } = useTheme();
+  const { user } = useAuth();
   const [fontsLoaded] = useFonts({
     Quicksand_400Regular,
     Quicksand_600SemiBold,
     Quicksand_700Bold,
   });
 
-  // Mock my buzzes data
-  const [myBuzzes, setMyBuzzes] = useState([
-    {
-      id: '1',
-      content: 'Beautiful sunset at the beach today! Nature never fails to amaze me 🌅',
-      time: '2 hours ago',
-      honey: 24,
-      chirps: 5,
-      image: 'https://picsum.photos/400/300?random=1',
-      isLiked: false,
-    },
-    {
-      id: '2',
-      content: 'Finally finished my project! Hard work pays off 🎯',
-      time: '4 hours ago',
-      honey: 18,
-      chirps: 3,
-      image: 'https://picsum.photos/400/300?random=2',
-      isLiked: false,
-    },
-    {
-      id: '3',
-      content: 'Coffee and code - perfect Sunday morning ☕💻',
-      time: '6 hours ago',
-      honey: 32,
-      chirps: 8,
-      image: 'https://picsum.photos/400/300?random=3',
-      isLiked: true,
-    },
-    {
-      id: '4',
-      content: 'Family dinner was amazing! So grateful for these moments 🍽❤️',
-      time: '8 hours ago',
-      honey: 45,
-      chirps: 12,
-      image: 'https://picsum.photos/400/300?random=4',
-      isLiked: true,
-    },
-    {
-      id: '5',
-      content: 'Morning run complete! 5K personal best 🏃‍♂️💨',
-      time: '12 hours ago',
-      honey: 15,
-      chirps: 2,
-      image: 'https://picsum.photos/400/300?random=5',
-      isLiked: false,
-    },
-  ]);
+  // State for real data
+  const [myBuzzes, setMyBuzzes] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // Load user's buzzes from backend
+  useEffect(() => {
+    if (user) {
+      loadMyBuzzes();
+    }
+  }, [user]);
+
+  const loadMyBuzzes = async () => {
+    try {
+      setLoading(true);
+      // Get moments where current user is the author
+      const backendMoments = await BackendService.getInstance().getMoments();
+      const userMoments = backendMoments.filter(moment => moment.authorId === user?.uid);
+      
+      // Convert to display format
+      const displayBuzzes = userMoments.map(moment => ({
+        id: moment.id,
+        content: moment.content,
+        time: new Date(moment.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        honey: moment.likes || 0,
+        chirps: moment.comments || 0,
+        image: moment.imageUrl,
+        isLiked: moment.isLiked || false,
+      }));
+      
+      setMyBuzzes(displayBuzzes);
+    } catch (error) {
+      console.error('Error loading my buzzes:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   // Chirps drawer state
   const [showChirpsDrawer, setShowChirpsDrawer] = useState(false);
@@ -73,79 +65,18 @@ const ProfileScreen = () => {
   const [newComment, setNewComment] = useState('');
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
   const [collapsedReplies, setCollapsedReplies] = useState<Set<string>>(new Set());
-  const [chirps, setChirps] = useState([
-    { 
-      id: '1',
-      buzzId: '1', 
-      authorId: 'sarah',
-      author: 'Sarah Chen', 
-      content: 'Absolutely gorgeous! Where was this?', 
-      time: '1 hour ago',
-      honey: 3,
-      isLiked: false,
-      replies: [
-        { id: '1-1', authorId: 'alex', author: 'Alex Johnson', content: 'Thanks! It was at Santa Monica beach', time: '45 mins ago', honey: 1, isLiked: false }
-      ]
-    },
-    { 
-      id: '2',
-      buzzId: '1', 
-      authorId: 'mike',
-      author: 'Mike Davis', 
-      content: 'Wow, amazing colors!', 
-      time: '1.5 hours ago',
-      honey: 2,
-      isLiked: false,
-      replies: []
-    },
-    { 
-      id: '3',
-      buzzId: '2', 
-      authorId: 'emma',
-      author: 'Emma Wilson', 
-      content: 'Congratulations! 🎉', 
-      time: '3 hours ago',
-      honey: 5,
-      isLiked: true,
-      replies: [
-        { id: '3-1', authorId: 'alex', author: 'Alex Johnson', content: 'Thank you so much! 😊', time: '2.5 hours ago', honey: 2, isLiked: false },
-        { id: '3-2', authorId: 'tom', author: 'Tom Brown', content: 'Well deserved!', time: '2 hours ago', honey: 1, isLiked: false }
-      ]
-    },
-    { 
-      id: '4',
-      buzzId: '3', 
-      authorId: 'john',
-      author: 'John Smith', 
-      content: 'My kind of Sunday!', 
-      time: '5 hours ago',
-      honey: 1,
-      isLiked: false,
-      replies: []
-    },
-    { 
-      id: '5',
-      buzzId: '4', 
-      authorId: 'lisa',
-      author: 'Lisa Brown', 
-      content: 'Looks so warm and lovely!', 
-      time: '7 hours ago',
-      honey: 4,
-      isLiked: false,
-      replies: []
-    },
-  ]);
+  const [chirps, setChirps] = useState<any[]>([]);
 
-  // Mock user data
-  const [user, setUser] = useState({
-    name: 'Alex Thompson',
-    username: '@alexthompson',
+  // Mock user data - replace with real user from auth
+  const mockUser = {
+    name: user?.displayName || 'Buzz User',
+    username: user?.email?.split('@')[0] || '@buzzuser',
     bio: 'Digital creator | Bee enthusiast | Coffee lover ☕',
     beeLevel: 7,
     honeyCount: 2450,
     joinedDate: 'January 2024',
-    avatar: 'https://i.pravatar.cc/150?img=currentuser',
-  });
+    avatar: user?.photoURL || 'https://i.pravatar.cc/150?img=1',
+  };
 
   // Modal handlers
   const handleEditProfile = () => {
@@ -185,7 +116,7 @@ const ProfileScreen = () => {
         const reply = {
           id: Date.now().toString(),
           authorId: 'you',
-          author: user.name,
+          author: mockUser.name,
           content: newComment.trim(),
           time: 'Just now',
           honey: 0,
@@ -204,7 +135,7 @@ const ProfileScreen = () => {
           id: Date.now().toString(),
           buzzId: selectedBuzz.id,
           authorId: 'you',
-          author: user.name,
+          author: mockUser.name,
           content: newComment.trim(),
           time: 'Just now',
           honey: 0,
@@ -241,7 +172,7 @@ const ProfileScreen = () => {
         chirp.id === chirpId 
           ? {
               ...chirp,
-              replies: chirp.replies.map(reply => 
+              replies: chirp.replies.map((reply: any) => 
                 reply.id === replyId 
                   ? { ...reply, isLiked: !reply.isLiked, honey: reply.isLiked ? reply.honey - 1 : reply.honey + 1 }
                   : reply
@@ -323,16 +254,16 @@ const ProfileScreen = () => {
         {/* Profile Info */}
         <View style={[styles.profileSection, { backgroundColor: colors.surface }]}>
           <View style={styles.avatarContainer}>
-            <Image source={{ uri: user.avatar }} style={styles.avatar} />
+            <Image source={{ uri: mockUser.avatar }} style={styles.avatar} />
             <TouchableOpacity style={[styles.changeAvatarButton, { backgroundColor: colors.primary }]}>
               <Text style={[styles.changeAvatarText, { color: colors.text }]}>Change</Text>
             </TouchableOpacity>
           </View>
           
           <View style={styles.userInfo}>
-            <Text style={[styles.userName, { color: colors.text }]}>{user.name}</Text>
-            <Text style={[styles.userHandle, { color: colors.textSecondary }]}>{user.username}</Text>
-            <Text style={[styles.bio, { color: colors.textSecondary }]}>{user.bio}</Text>
+            <Text style={[styles.userName, { color: colors.text }]}>{mockUser.name}</Text>
+            <Text style={[styles.userHandle, { color: colors.textSecondary }]}>{mockUser.username}</Text>
+            <Text style={[styles.bio, { color: colors.textSecondary }]}>{mockUser.bio}</Text>
           </View>
         </View>
 
@@ -341,11 +272,11 @@ const ProfileScreen = () => {
           <Text style={[styles.sectionTitle, { color: colors.text }]}>Bee Stats</Text>
           <View style={styles.statsGrid}>
             <View style={styles.statItem}>
-              <Text style={[styles.statNumber, { color: colors.primary }]}>{user.beeLevel}</Text>
+              <Text style={[styles.statNumber, { color: colors.primary }]}>{mockUser.beeLevel}</Text>
               <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Bee Level</Text>
             </View>
             <View style={styles.statItem}>
-              <Text style={[styles.statNumber, { color: colors.primary }]}>{user.honeyCount}</Text>
+              <Text style={[styles.statNumber, { color: colors.primary }]}>{mockUser.honeyCount}</Text>
               <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Honey</Text>
             </View>
           </View>
@@ -354,11 +285,24 @@ const ProfileScreen = () => {
         {/* My Buzzes Section */}
         <View style={[styles.momentsSection, { backgroundColor: colors.surface }]}>
           <Text style={[styles.sectionTitle, { color: colors.text }]}>My Buzzes</Text>
-          {myBuzzes.map((buzz) => (
-            <View key={buzz.id}>
-              {renderMyBuzz({ item: buzz })}
+          {loading ? (
+            <View style={styles.loadingContainer}>
+              <ActivityIndicator size="large" color={colors.primary} />
+              <Text style={[styles.loadingText, { color: colors.textSecondary }]}>Loading buzzes...</Text>
             </View>
-          ))}
+          ) : myBuzzes.length === 0 ? (
+            <EmptyState
+              title="No Buzzes Yet"
+              subtitle="Create your first buzz to share with the community!"
+              icon="create-outline"
+            />
+          ) : (
+            myBuzzes.map((buzz) => (
+              <View key={buzz.id}>
+                {renderMyBuzz({ item: buzz })}
+              </View>
+            ))
+          )}
         </View>
       </ScrollView>
 
@@ -704,6 +648,18 @@ const styles = StyleSheet.create({
   },
   momentTime: {
     fontSize: 12,
+    fontFamily: 'Quicksand_400Regular',
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingTop: 100,
+  },
+  loadingText: {
+    fontSize: 16,
+    color: '#666',
+    marginTop: 16,
     fontFamily: 'Quicksand_400Regular',
   },
 });
