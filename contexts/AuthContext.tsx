@@ -1,6 +1,16 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { auth } from '../firebase';
-import { onAuthStateChanged, User, signOut } from 'firebase/auth';
+import {
+  onAuthStateChanged,
+  User,
+  signOut,
+  GoogleAuthProvider,
+  signInWithCredential,
+} from 'firebase/auth';
+import * as Google from 'expo-auth-session/providers/google';
+import * as WebBrowser from 'expo-web-browser';
+
+WebBrowser.maybeCompleteAuthSession();
 
 interface AuthUser {
   uid: string;
@@ -14,16 +24,15 @@ interface AuthContextType {
   user: AuthUser | null;
   loading: boolean;
   signOutUser: () => Promise<void>;
-  mockSignIn: (phoneNumber: string) => Promise<void>;
+  signInWithGoogle: () => Promise<void>;
+  setUserFromFirebase: (firebaseUser: User) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const useAuth = () => {
   const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
+  if (!context) throw new Error('useAuth must be used within an AuthProvider');
   return context;
 };
 
@@ -31,17 +40,30 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
 
+  // Google Auth
+  const [googleRequest, googleResponse, promptGoogleSignIn] = Google.useAuthRequest({
+    webClientId: '775935575582-08tumr87506hs8tbor8eh0qqarthpotq.apps.googleusercontent.com', // Required for Firebase
+  });
+
+  // Update context after Google login
+  useEffect(() => {
+    if (googleResponse?.type === 'success') {
+      const { id_token, access_token } = googleResponse.params;
+      const credential = GoogleAuthProvider.credential(id_token, access_token);
+
+      signInWithCredential(auth, credential)
+        .then((firebaseUser) => {
+          if (firebaseUser.user) setUserFromFirebase(firebaseUser.user);
+        })
+        .catch((err) => console.error('Google SignIn Error:', err));
+    }
+  }, [googleResponse]);
+
+  // Listen to Firebase auth state changes (Google + Phone)
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
       if (firebaseUser) {
-        const authUser: AuthUser = {
-          uid: firebaseUser.uid,
-          email: firebaseUser.email || undefined,
-          phoneNumber: firebaseUser.phoneNumber || undefined,
-          displayName: firebaseUser.displayName || undefined,
-          photoURL: firebaseUser.photoURL || undefined,
-        };
-        setUser(authUser);
+        setUserFromFirebase(firebaseUser);
       } else {
         setUser(null);
       }
@@ -51,6 +73,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return unsubscribe;
   }, []);
 
+  // Sign out
   const signOutUser = async () => {
     try {
       await signOut(auth);
@@ -59,27 +82,32 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const mockSignIn = async (phoneNumber: string) => {
+  // Update user from a Firebase User object (Phone or Google)
+  const setUserFromFirebase = (firebaseUser: User) => {
+    const authUser: AuthUser = {
+      uid: firebaseUser.uid,
+      email: firebaseUser.email || undefined,
+      phoneNumber: firebaseUser.phoneNumber || undefined,
+      displayName: firebaseUser.displayName || undefined,
+      photoURL: firebaseUser.photoURL || undefined,
+    };
+    setUser(authUser);
+  };
+
+  // Trigger Google sign-in
+  const signInWithGoogle = async () => {
     try {
-      // Create a mock user for testing
-      const mockUser: AuthUser = {
-        uid: `mock-${phoneNumber.replace(/[^0-9]/g, '')}`,
-        phoneNumber: phoneNumber,
-        displayName: 'Test User',
-        email: `test-${phoneNumber.replace(/[^0-9]/g, '')}@example.com`,
-        photoURL: 'https://i.pravatar.cc/150?img=1',
-      };
-      
-      console.log('Mock user signed in:', mockUser);
-      setUser(mockUser);
-    } catch (error) {
-      console.error('Mock sign in error:', error);
-      throw error;
+      await promptGoogleSignIn();
+    } catch (err) {
+      console.error('Google login failed', err);
+      throw err;
     }
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, signOutUser, mockSignIn }}>
+    <AuthContext.Provider
+      value={{ user, loading, signOutUser, signInWithGoogle, setUserFromFirebase }}
+    >
       {children}
     </AuthContext.Provider>
   );
