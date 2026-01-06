@@ -1,10 +1,13 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, Image, TextInput, ScrollView, Alert, Share, StatusBar } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, Image, TextInput, ScrollView, Alert, Share, StatusBar, ActivityIndicator } from 'react-native';
 import { useNavigation, NavigationProp } from '@react-navigation/native';
 import { StackParamList } from '../types/navigation';
 import { useFonts } from 'expo-font';
 import { Quicksand_400Regular, Quicksand_600SemiBold, Quicksand_700Bold } from '@expo-google-fonts/quicksand';
 import { useTheme } from '../contexts/ThemeContext';
+import { useAuth } from '../contexts/AuthContext';
+import BackendService from '../services/BackendService';
+import EmptyState from '../components/EmptyState';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import ChirpsDrawer from '../components/ChirpsDrawer';
 
@@ -34,97 +37,55 @@ interface Moment {
 const MomentsScreen = () => {
   const navigation = useNavigation<NavigationProp<StackParamList>>();
   const { colors } = useTheme();
+  const { user } = useAuth();
   const [fontsLoaded] = useFonts({
     Quicksand_400Regular,
     Quicksand_600SemiBold,
     Quicksand_700Bold,
   });
 
-  // Mock moment data
-  const [moments, setMoments] = useState<Moment[]>([
-    {
-      id: '1',
-      authorId: 'sarah',
-      author: 'Sarah Johnson',
-      avatar: 'https://i.pravatar.cc/150?img=1',
-      content: 'Beautiful sunset at the beach today! Nature never fails to amaze me 🌅',
-      time: '2 hours ago',
-      likes: 24,
-      comments: 2,
-      isLiked: false,
-      isOwn: false,
-      commentsList: [
-        { id: 'c1', authorId: 'mike', author: 'Mike Chen', avatar: 'https://i.pravatar.cc/150?img=3', content: 'Absolutely stunning! 🌅', time: '1 hour ago' },
-        { id: 'c2', authorId: 'emma', author: 'Emma Davis', avatar: 'https://i.pravatar.cc/150?img=4', content: 'Where was this taken?', time: '45 min ago' },
-      ],
-    },
-    {
-      id: '2',
-      authorId: 'you',
-      author: 'You',
-      avatar: 'https://i.pravatar.cc/150?img=currentuser',
-      content: 'Finally finished my project! Hard work pays off 🎯',
-      time: '4 hours ago',
-      likes: 18,
-      comments: 3,
-      isLiked: true,
-      isOwn: true,
-      commentsList: [
-        { id: 'c3', authorId: 'alex', author: 'Alex Kim', avatar: 'https://i.pravatar.cc/150?img=5', content: 'Congratulations! 🎉', time: '3 hours ago' },
-        { id: 'c4', authorId: 'sarah', author: 'Sarah Johnson', avatar: 'https://i.pravatar.cc/150?img=1', content: 'Sunday vibes! ☕', time: '2 hours ago' },
-      ],
-    },
-    {
-      id: '3',
-      authorId: 'mike',
-      author: 'Mike Chen',
-      avatar: 'https://i.pravatar.cc/150?img=3',
-      content: 'Coffee and code - perfect Sunday morning ☕💻',
-      time: '6 hours ago',
-      likes: 32,
-      comments: 8,
-      isLiked: false,
-      isOwn: false,
-      commentsList: [
-        { id: 'c4', authorId: 'sarah', author: 'Sarah Johnson', avatar: 'https://i.pravatar.cc/150?img=1', content: 'Sunday vibes! ☕', time: '5 hours ago' },
-        { id: 'c5', authorId: 'emma', author: 'Emma Davis', avatar: 'https://i.pravatar.cc/150?img=4', content: 'What are you working on?', time: '4 hours ago' },
-      ],
-    },
-    {
-      id: '4',
-      authorId: 'emma',
-      author: 'Emma Davis',
-      avatar: 'https://i.pravatar.cc/150?img=4',
-      content: 'Family dinner was amazing! So grateful for these moments 🍽❤️',
-      time: '8 hours ago',
-      likes: 45,
-      comments: 5,
-      isLiked: true,
-      isOwn: false,
-      commentsList: [
-        { id: 'c6', authorId: 'alex', author: 'Alex Kim', avatar: 'https://i.pravatar.cc/150?img=5', content: 'Family time is the best! ❤️', time: '7 hours ago' },
-        { id: 'c7', authorId: 'mike', author: 'Mike Chen', avatar: 'https://i.pravatar.cc/150?img=3', content: 'So true! Family goals achieved 🎯', time: '6 hours ago' },
-      ],
-    },
-    {
-      id: '5',
-      authorId: 'alex',
-      author: 'Alex Kim',
-      avatar: 'https://i.pravatar.cc/150?img=5',
-      content: 'Morning run complete! 5K personal best 🏃‍♂️💨',
-      time: '12 hours ago',
-      likes: 15,
-      comments: 2,
-      isLiked: false,
-      isOwn: false,
-      commentsList: [],
-    },
-  ]);
-
+  // State for real data
+  const [moments, setMoments] = useState<Moment[]>([]);
+  const [loading, setLoading] = useState(true);
   const [newMoment, setNewMoment] = useState('');
   const [showCommentsModal, setShowCommentsModal] = useState(false);
   const [selectedMoment, setSelectedMoment] = useState<Moment | null>(null);
   const [newComment, setNewComment] = useState('');
+
+  // Load moments from backend
+  useEffect(() => {
+    if (user) {
+      loadMoments();
+    }
+  }, [user]);
+
+  const loadMoments = async () => {
+    try {
+      setLoading(true);
+      const backendMoments = await BackendService.getInstance().getMoments();
+      
+      // Convert BackendMoment to Moment format
+      const displayMoments = backendMoments.map(moment => ({
+        id: moment.id,
+        authorId: moment.authorId,
+        author: moment.author || 'Unknown User',
+        avatar: moment.authorAvatar || 'https://i.pravatar.cc/150?img=1',
+        content: moment.content,
+        time: new Date(moment.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        likes: moment.likes || 0,
+        comments: moment.comments || 0,
+        isLiked: moment.isLiked || false,
+        isOwn: moment.authorId === user?.uid,
+        commentsList: [], // Load comments separately when needed
+      }));
+      
+      setMoments(displayMoments);
+    } catch (error) {
+      console.error('Error loading moments:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleLike = (momentId: string) => {
     setMoments(prevMoments => 
@@ -297,6 +258,22 @@ const MomentsScreen = () => {
         keyExtractor={(item) => item.id}
         style={styles.momentList}
         showsVerticalScrollIndicator={false}
+        ListEmptyComponent={
+          loading ? (
+            <View style={styles.loadingContainer}>
+              <ActivityIndicator size="large" color={colors.primary} />
+              <Text style={[styles.loadingText, { color: colors.textSecondary }]}>Loading moments...</Text>
+            </View>
+          ) : (
+            <EmptyState
+              title="No Moments Yet"
+              subtitle="Share your first moment with the Buzz community!"
+              icon="camera-outline"
+              actionText="Create Moment"
+              onAction={() => {/* Navigate to create moment */}}
+            />
+          )
+        }
       />
 
       {/* Chirps Drawer */}
@@ -561,6 +538,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   commentSendButtonActive: {
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingTop: 100,
+  },
+  loadingText: {
+    fontSize: 16,
+    color: '#666',
+    marginTop: 16,
+    fontFamily: 'Quicksand_400Regular',
   },
 });
 

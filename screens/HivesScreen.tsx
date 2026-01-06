@@ -146,7 +146,7 @@ const HivesScreen = () => {
             <EmptyState
               title="No Hives Yet"
               subtitle="Create your first hive to start buzzing with friends!"
-              icon="bee"
+              icon="chatbubble-outline"
               actionText="Create Hive"
               onAction={() => setShowCreateModal(true)}
             />

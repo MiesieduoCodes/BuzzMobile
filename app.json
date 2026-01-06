@@ -14,7 +14,7 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.miesieduocodes.BuzzChat"
+      "bundleIdentifier": "com.chat.buzz"
     },
     "android": {
       "adaptiveIcon": {
@@ -23,7 +23,7 @@
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
-      "package": "com.miesieduocodes.BuzzChat"
+      "package": "com.chat.buzz"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -32,6 +32,17 @@
       "eas": {
         "projectId": "29c0c9e1-fba2-4919-bba7-439fab58c8cf"
       }
-    }
+    },
+    "plugins": [
+      "expo-web-browser",
+      "expo-build-properties",
+      [
+        "@react-native-firebase/app",
+        {
+          "googleServicesFile": "./android/app/google-services.json",
+          "plist": "./ios/GoogleService-Info.plist"
+        }
+      ]
+    ]
   }
 }

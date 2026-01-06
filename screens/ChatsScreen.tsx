@@ -1,10 +1,14 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, Image, TextInput } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, Image, TextInput, ActivityIndicator } from 'react-native';
 import { useNavigation, NavigationProp } from '@react-navigation/native';
 import { StackParamList } from '../types/navigation';
 import { useFonts } from 'expo-font';
 import { Quicksand_400Regular, Quicksand_600SemiBold, Quicksand_700Bold } from '@expo-google-fonts/quicksand';
 import { useTheme } from '../contexts/ThemeContext';
+import { useAuth } from '../contexts/AuthContext';
+import BackendService from '../services/BackendService';
+import EmptyState from '../components/EmptyState';
+import Ionicons from '@expo/vector-icons/Ionicons';
 
 interface Chat {
   id: string;
@@ -18,61 +22,69 @@ interface Chat {
 const ChatsScreen = () => {
   const navigation = useNavigation<NavigationProp<StackParamList>>();
   const { colors } = useTheme();
+  const { user } = useAuth();
   const [fontsLoaded] = useFonts({
     Quicksand_400Regular,
     Quicksand_600SemiBold,
     Quicksand_700Bold,
   });
 
-  // Mock chat data
-  const [chats] = useState<Chat[]>([
-    {
-      id: '1',
-      name: 'Sarah Johnson',
-      lastMessage: 'Hey! How are you doing?',
-      time: '2:30 PM',
-      unread: 2,
-      avatar: 'https://i.pravatar.cc/150?img=1',
-    },
-    {
-      id: '2',
-      name: 'Dev Team',
-      lastMessage: 'The new feature is ready for testing',
-      time: '1:15 PM',
-      unread: 0,
-      avatar: 'https://i.pravatar.cc/150?img=2',
-    },
-    {
-      id: '3',
-      name: 'Mom',
-      lastMessage: 'Don\'t forget dinner tomorrow!',
-      time: '12:45 PM',
-      unread: 1,
-      avatar: 'https://i.pravatar.cc/150?img=3',
-    },
-    {
-      id: '4',
-      name: 'Alex Chen',
-      lastMessage: 'Thanks for the help!',
-      time: '11:30 AM',
-      unread: 0,
-      avatar: 'https://i.pravatar.cc/150?img=4',
-    },
-    {
-      id: '5',
-      name: 'Work Group',
-      lastMessage: 'Meeting at 3 PM today',
-      time: 'Yesterday',
-      unread: 5,
-      avatar: 'https://i.pravatar.cc/150?img=5',
-    },
-  ]);
-
+  // State for real data
+  const [chats, setChats] = useState<Chat[]>([]);
+  const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
+
+  // Load chats from backend
+  useEffect(() => {
+    if (user) {
+      loadChats();
+    }
+  }, [user]);
+
+  const loadChats = async () => {
+    try {
+      setLoading(true);
+      // Get messages where user is either sender or receiver
+      const messages = await BackendService.getInstance().getMessages();
+      
+      // Create unique chat list from messages
+      const chatMap = new Map<string, Chat>();
+      
+      messages.forEach(message => {
+        const otherUserId = message.senderId === user?.uid ? message.receiverId : message.senderId;
+        if (otherUserId && !chatMap.has(otherUserId)) {
+          // Get user info for the other person
+          BackendService.getInstance().getUser(otherUserId).then(userData => {
+            if (userData) {
+              chatMap.set(otherUserId, {
+                id: otherUserId,
+                name: userData.displayName || 'Unknown User',
+                lastMessage: message.text,
+                time: new Date(message.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                unread: message.isRead ? 0 : 1,
+                avatar: userData.photoURL || 'https://i.pravatar.cc/150?img=1',
+              });
+            }
+          });
+        }
+      });
+      
+      setChats(Array.from(chatMap.values()));
+    } catch (error) {
+      console.error('Error loading chats:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   if (!fontsLoaded) {
     return null;
   }
+
+  // Filter chats based on search query
+  const filteredChats = chats.filter(chat => 
+    chat.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   const renderChatItem = ({ item }: { item: Chat }) => (
     <TouchableOpacity 
@@ -98,11 +110,6 @@ const ChatsScreen = () => {
         </View>
       )}
     </TouchableOpacity>
-  );
-
-  const filteredChats = chats.filter(chat =>
-    chat.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    chat.lastMessage.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   return (
@@ -133,6 +140,20 @@ const ChatsScreen = () => {
         keyExtractor={(item) => item.id}
         style={styles.chatList}
         showsVerticalScrollIndicator={false}
+        ListEmptyComponent={
+          loading ? (
+            <View style={styles.loadingContainer}>
+              <ActivityIndicator size="large" color={colors.primary} />
+              <Text style={[styles.loadingText, { color: colors.textSecondary }]}>Loading chats...</Text>
+            </View>
+          ) : (
+            <EmptyState
+              title="No Chats Yet"
+              subtitle="Start buzzing with friends and family!"
+              icon="chatbubble-outline"
+            />
+          )
+        }
       />
     </View>
   );
@@ -242,6 +263,18 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
     fontFamily: 'Quicksand_600SemiBold',
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingTop: 100,
+  },
+  loadingText: {
+    fontSize: 16,
+    color: '#666',
+    marginTop: 16,
+    fontFamily: 'Quicksand_400Regular',
   },
 });
 
