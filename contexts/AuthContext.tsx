@@ -43,6 +43,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // Google Auth
   const [googleRequest, googleResponse, promptGoogleSignIn] = Google.useAuthRequest({
     webClientId: '775935575582-08tumr87506hs8tbor8eh0qqarthpotq.apps.googleusercontent.com', // Required for Firebase
+    androidClientId: '775935575582-q9t74q8qg7aie55c5og9mhcu0nvlaetd.apps.googleusercontent.com', // Required for Android
   });
 
   // Update context after Google login
