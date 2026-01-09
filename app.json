@@ -23,7 +23,8 @@
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
-      "package": "com.chat.buzz"
+      "package": "com.chat.buzz",
+      "googleServicesFile": "./google-services.json"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -35,14 +36,7 @@
     },
     "plugins": [
       "expo-web-browser",
-      "expo-build-properties",
-      [
-        "@react-native-firebase/app",
-        {
-          "googleServicesFile": "./android/app/google-services.json",
-          "plist": "./ios/GoogleService-Info.plist"
-        }
-      ]
+      "expo-build-properties"
     ]
   }
 }

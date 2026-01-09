@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "775935575582",
+    "project_id": "buzzchat-25011",
+    "storage_bucket": "buzzchat-25011.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:775935575582:android:038cc65681cbdae2ff500f",
+        "android_client_info": {
+          "package_name": "com.chat.buzz"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "775935575582-q9t74q8qg7aie55c5og9mhcu0nvlaetd.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.chat.buzz",
+            "certificate_hash": "399b7f2dfbee15a315d99e656b4a3afdb45982ad"
+          }
+        },
+        {
+          "client_id": "775935575582-08tumr87506hs8tbor8eh0qqarthpotq.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyArJKbC5pANzm_FBeWPDJRivvKyRnFCvkc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "775935575582-08tumr87506hs8tbor8eh0qqarthpotq.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "775935575582-irgqkq2rf8dsce0vv8tpgnujl9hk1vmg.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.chat.buzz"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
