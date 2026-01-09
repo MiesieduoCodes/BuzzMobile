@@ -7,7 +7,6 @@ import { StackParamList } from '../types/navigation';
 import { useFonts } from 'expo-font';
 import { Quicksand_400Regular, Quicksand_600SemiBold, Quicksand_700Bold } from '@expo-google-fonts/quicksand';
 import { PhoneAuthProvider, signInWithCredential } from 'firebase/auth';
-import { FirebaseRecaptchaVerifierModal } from 'expo-firebase-recaptcha';
 import { auth } from '../firebase';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -31,8 +30,6 @@ const NumberVerificationScreen = () => {
   const [toastMessage, setToastMessage] = useState('');
   const toastAnimation = useRef(new Animated.Value(-100)).current;
 
-  const recaptchaVerifier = useRef<FirebaseRecaptchaVerifierModal>(null);
-
   const [fontsLoaded] = useFonts({
     Quicksand_400Regular,
     Quicksand_600SemiBold,
@@ -53,10 +50,10 @@ const NumberVerificationScreen = () => {
   // Send initial verification code
   useEffect(() => {
     const sendCode = async () => {
-      if (!phoneNumber || !recaptchaVerifier.current) return;
+      if (!phoneNumber) return;
       try {
         const provider = new PhoneAuthProvider(auth);
-        const id = await provider.verifyPhoneNumber(phoneNumber, recaptchaVerifier.current);
+        const id = await provider.verifyPhoneNumber(phoneNumber, undefined);
         setVerificationId(id);
         showToastMessage('Verification code sent! Check your messages.');
       } catch (error: any) {
@@ -110,14 +107,14 @@ const NumberVerificationScreen = () => {
   };
 
   const handleResendCode = async () => {
-    if (isResending || !recaptchaVerifier.current) return;
+    if (isResending) return;
 
     setIsResending(true);
     setResendCountdown(30);
 
     try {
       const provider = new PhoneAuthProvider(auth);
-      const id = await provider.verifyPhoneNumber(phoneNumber, recaptchaVerifier.current);
+      const id = await provider.verifyPhoneNumber(phoneNumber, undefined);
       setVerificationId(id);
       showToastMessage('New code sent!');
 
@@ -141,11 +138,6 @@ const NumberVerificationScreen = () => {
   return (
     <View style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="#fff" />
-      <FirebaseRecaptchaVerifierModal
-        ref={recaptchaVerifier}
-        firebaseConfig={auth.app.options}
-        attemptInvisibleVerification={true}
-      />
 
       {showToast && (
         <Animated.View style={[styles.toast, { transform: [{ translateY: toastAnimation }] }]}>
