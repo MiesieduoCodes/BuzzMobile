@@ -53,7 +53,9 @@ const NumberVerificationScreen = () => {
       if (!phoneNumber) return;
       try {
         const provider = new PhoneAuthProvider(auth);
-        const id = await provider.verifyPhoneNumber(phoneNumber, undefined);
+        // For React Native Firebase, pass the phone number directly
+        // The reCAPTCHA is handled automatically by the SDK
+        const id = await provider.verifyPhoneNumber(phoneNumber);
         setVerificationId(id);
         showToastMessage('Verification code sent! Check your messages.');
       } catch (error: any) {
@@ -114,7 +116,9 @@ const NumberVerificationScreen = () => {
 
     try {
       const provider = new PhoneAuthProvider(auth);
-      const id = await provider.verifyPhoneNumber(phoneNumber, undefined);
+      // For React Native Firebase, pass phone number directly
+      // The reCAPTCHA is handled automatically by the SDK
+      const id = await provider.verifyPhoneNumber(phoneNumber);
       setVerificationId(id);
       showToastMessage('New code sent!');
 

@@ -9,6 +9,7 @@ import {
 } from 'firebase/auth';
 import * as Google from 'expo-auth-session/providers/google';
 import * as WebBrowser from 'expo-web-browser';
+import { ResponseType } from 'expo-auth-session';
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -44,6 +45,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [googleRequest, googleResponse, promptGoogleSignIn] = Google.useAuthRequest({
     webClientId: '775935575582-08tumr87506hs8tbor8eh0qqarthpotq.apps.googleusercontent.com', // Required for Firebase
     androidClientId: '775935575582-q9t74q8qg7aie55c5og9mhcu0nvlaetd.apps.googleusercontent.com', // Required for Android
+    redirectUri: 'com.chat.buzz:/oauth2redirect/google', // Android package scheme
+    responseType: ResponseType.IdToken,
+    scopes: ['openid', 'profile', 'email'],
+    extraParams: {
+      access_type: 'offline',
+      prompt: 'consent',
+    },
   });
 
   // Update context after Google login
