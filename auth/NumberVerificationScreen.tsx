@@ -6,7 +6,7 @@ import { useNavigation, NavigationProp, useRoute, RouteProp } from '@react-navig
 import { StackParamList } from '../types/navigation';
 import { useFonts } from 'expo-font';
 import { Quicksand_400Regular, Quicksand_600SemiBold, Quicksand_700Bold } from '@expo-google-fonts/quicksand';
-import { PhoneAuthProvider, signInWithCredential } from 'firebase/auth';
+import { PhoneAuthProvider, signInWithCredential, RecaptchaVerifier } from 'firebase/auth';
 import { auth } from '../firebase';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -30,6 +30,19 @@ const NumberVerificationScreen = () => {
   const [toastMessage, setToastMessage] = useState('');
   const toastAnimation = useRef(new Animated.Value(-100)).current;
 
+  // Initialize recaptcha verifier for React Native Firebase
+  const recaptchaVerifier = useRef<RecaptchaVerifier | null>(null);
+
+  useEffect(() => {
+    // For React Native Firebase, create a simple recaptcha verifier
+    recaptchaVerifier.current = new RecaptchaVerifier(auth, 'invisible', {
+      size: 'invisible',
+      callback: () => {
+        // reCAPTCHA solved
+      },
+    });
+  }, []);
+
   const [fontsLoaded] = useFonts({
     Quicksand_400Regular,
     Quicksand_600SemiBold,
@@ -50,12 +63,11 @@ const NumberVerificationScreen = () => {
   // Send initial verification code
   useEffect(() => {
     const sendCode = async () => {
-      if (!phoneNumber) return;
+      if (!phoneNumber || !recaptchaVerifier.current) return;
       try {
         const provider = new PhoneAuthProvider(auth);
-        // For React Native Firebase, pass the phone number directly
-        // The reCAPTCHA is handled automatically by the SDK
-        const id = await provider.verifyPhoneNumber(phoneNumber);
+        // Use recaptchaVerifier for React Native Firebase
+        const id = await provider.verifyPhoneNumber(phoneNumber, recaptchaVerifier.current);
         setVerificationId(id);
         showToastMessage('Verification code sent! Check your messages.');
       } catch (error: any) {
@@ -109,16 +121,15 @@ const NumberVerificationScreen = () => {
   };
 
   const handleResendCode = async () => {
-    if (isResending) return;
+    if (isResending || !recaptchaVerifier.current) return;
 
     setIsResending(true);
     setResendCountdown(30);
 
     try {
       const provider = new PhoneAuthProvider(auth);
-      // For React Native Firebase, pass phone number directly
-      // The reCAPTCHA is handled automatically by the SDK
-      const id = await provider.verifyPhoneNumber(phoneNumber);
+      // Use recaptchaVerifier for React Native Firebase
+      const id = await provider.verifyPhoneNumber(phoneNumber, recaptchaVerifier.current);
       setVerificationId(id);
       showToastMessage('New code sent!');
 
