@@ -2,7 +2,7 @@ import { initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 
-const firebaseConfig = {
+export const firebaseConfig = {
   apiKey: "AIzaSyCXiEx4EzEQpeP3ebu-p7pt0leiRDEiGz8",
   authDomain: "buzzchat-25011.firebaseapp.com",
   projectId: "buzzchat-25011",

@@ -6,8 +6,10 @@ import { useNavigation, NavigationProp, useRoute, RouteProp } from '@react-navig
 import { StackParamList } from '../types/navigation';
 import { useFonts } from 'expo-font';
 import { Quicksand_400Regular, Quicksand_600SemiBold, Quicksand_700Bold } from '@expo-google-fonts/quicksand';
-import { PhoneAuthProvider, signInWithCredential, RecaptchaVerifier } from 'firebase/auth';
+import { PhoneAuthProvider, signInWithCredential } from 'firebase/auth';
+import { FirebaseRecaptchaVerifierModal } from 'expo-firebase-recaptcha';
 import { auth } from '../firebase';
+import { firebaseConfig } from '../firebase';
 import { useAuth } from '../contexts/AuthContext';
 
 const { width, height } = Dimensions.get('window');
@@ -30,18 +32,8 @@ const NumberVerificationScreen = () => {
   const [toastMessage, setToastMessage] = useState('');
   const toastAnimation = useRef(new Animated.Value(-100)).current;
 
-  // Initialize recaptcha verifier for React Native Firebase
-  const recaptchaVerifier = useRef<RecaptchaVerifier | null>(null);
-
-  useEffect(() => {
-    // For React Native Firebase, create a simple recaptcha verifier
-    recaptchaVerifier.current = new RecaptchaVerifier(auth, 'invisible', {
-      size: 'invisible',
-      callback: () => {
-        // reCAPTCHA solved
-      },
-    });
-  }, []);
+  // Recaptcha modal ref
+  const recaptchaVerifier = useRef<any>(null);
 
   const [fontsLoaded] = useFonts({
     Quicksand_400Regular,
