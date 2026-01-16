@@ -210,7 +210,21 @@ class BackendService {
       orderBy('timestamp', 'desc'),
       limit(limitCount)
     );
-    
+
+    const querySnapshot = await getDocs(momentsQuery);
+    return querySnapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    } as Moment));
+  }
+
+  async getUserMoments(userId: string): Promise<Moment[]> {
+    const momentsQuery = query(
+      collection(db, 'moments'),
+      where('authorId', '==', userId),
+      orderBy('timestamp', 'desc')
+    );
+
     const querySnapshot = await getDocs(momentsQuery);
     return querySnapshot.docs.map(doc => ({
       id: doc.id,

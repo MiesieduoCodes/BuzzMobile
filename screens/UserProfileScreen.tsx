@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, Alert, FlatList, Modal, TextInput } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, Alert, FlatList, Modal, TextInput, ActivityIndicator } from 'react-native';
 import { useNavigation, NavigationProp, useRoute, RouteProp } from '@react-navigation/native';
 import { StackParamList } from '../types/navigation';
 import { useFonts } from 'expo-font';
 import { Quicksand_400Regular, Quicksand_600SemiBold, Quicksand_700Bold } from '@expo-google-fonts/quicksand';
 import { useTheme } from '../contexts/ThemeContext';
+import { useAuth } from '../contexts/AuthContext';
+import BackendService from '../services/BackendService';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import ChirpsDrawer from '../components/ChirpsDrawer';
 
@@ -14,85 +16,81 @@ const UserProfileScreen = () => {
   const navigation = useNavigation<NavigationProp<StackParamList>>();
   const route = useRoute<UserProfileRouteProp>();
   const { colors } = useTheme();
+  const { user: currentUser } = useAuth();
   const [fontsLoaded] = useFonts({
     Quicksand_400Regular,
     Quicksand_600SemiBold,
     Quicksand_700Bold,
   });
 
-  const [user, setUser] = useState({
-    id: route.params?.userId || 'user123',
-    name: 'Sarah Chen',
-    username: '@sarahchen',
-    bio: 'Digital artist | Photography enthusiast | Nature lover 🌿',
-    avatar: 'https://i.pravatar.cc/150?img=sarah',
-    beeLevel: 12,
-    honeyCount: 3850,
-    buzzes: 234,
-    followers: 5420,
-    following: 312,
-    isPrivate: false,
-    isFollowing: false,
-    isBlocked: false,
-  });
+  const [user, setUser] = useState<any>(null);
+  const [userBuzzes, setUserBuzzes] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const [userBuzzes, setUserBuzzes] = useState([
-    {
-      id: '1',
-      content: 'Golden hour at mountains! Nature never fails to inspire creativity 🏔️',
-      time: '3 hours ago',
-      honey: 89,
-      chirps: 12,
-      image: 'https://picsum.photos/400/300?random=101',
-      isLiked: false,
-    },
-    {
-      id: '2',
-      content: 'New art piece completed! This one took me 20 hours but worth every minute 🎨',
-      time: '6 hours ago',
-      honey: 156,
-      chirps: 28,
-      image: 'https://picsum.photos/400/300?random=102',
-      isLiked: true,
-    },
-    {
-      id: '3',
-      content: 'Coffee shop vibes and creative flow ☕✨',
-      time: '12 hours ago',
-      honey: 67,
-      chirps: 8,
-      image: 'https://picsum.photos/400/300?random=103',
-      isLiked: false,
-    },
-    {
-      id: '4',
-      content: 'Weekend hiking adventure! The view from the top was absolutely breathtaking 🥾',
-      time: '1 day ago',
-      honey: 234,
-      chirps: 45,
-      image: 'https://picsum.photos/400/300?random=104',
-      isLiked: true,
-    },
-    {
-      id: '5',
-      content: 'Studio setup tour! Where the magic happens 🎧💻',
-      time: '2 days ago',
-      honey: 128,
-      chirps: 19,
-      image: 'https://picsum.photos/400/300?random=105',
-      isLiked: false,
-    },
-  ]);
+  // Load user profile from backend
+  useEffect(() => {
+    const userId = route.params?.userId;
+    if (userId) {
+      loadUserProfile(userId);
+    }
+  }, [route.params?.userId]);
+
+  const loadUserProfile = async (userId: string) => {
+    try {
+      setLoading(true);
+      const userData = await BackendService.getInstance().getUserById(userId);
+      if (userData) {
+        setUser({
+          id: userData.id,
+          name: userData.name || 'Unknown User',
+          username: `@${userData.name?.toLowerCase().replace(/\s+/g, '') || 'user'}`,
+          bio: userData.bio || '',
+          avatar: userData.avatar || 'https://i.pravatar.cc/150?img=1',
+          beeLevel: 1, // Mock for now
+          honeyCount: 0, // Mock for now
+          buzzes: 0, // Will be calculated
+          followers: 0, // Mock for now
+          following: 0, // Mock for now
+          isPrivate: false, // Mock for now
+          isFollowing: false, // Mock for now
+          isBlocked: false, // Mock for now
+        });
+      }
+
+      // Load user's buzzes
+      const userMoments = await BackendService.getInstance().getUserMoments(userId);
+      const displayBuzzes = userMoments.map(moment => ({
+        id: moment.id,
+        content: moment.content,
+        time: new Date(moment.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        honey: moment.likes || 0,
+        chirps: moment.comments || 0,
+        image: moment.imageUrl,
+        isLiked: moment.isLiked || false,
+      }));
+      setUserBuzzes(displayBuzzes);
+
+      // Update buzz count
+      setUser(prev => prev ? { ...prev, buzzes: displayBuzzes.length } : null);
+    } catch (error) {
+      console.error('Error loading user profile:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading || !user) {
+    return (
+      <View style={[styles.container, { backgroundColor: colors.background }]}>
+        <ActivityIndicator size="large" color={colors.primary} />
+      </View>
+    );
+  }
 
   const [chirpsDrawerVisible, setChirpsDrawerVisible] = useState(false);
   const [selectedBuzz, setSelectedBuzz] = useState<any>(null);
   const [newChirp, setNewChirp] = useState('');
-  const [chirps, setChirps] = useState([
-    { id: '1', buzzId: '1', authorId: 'mike', author: 'Mike Davis', content: 'Absolutely stunning! Where is this?', time: '2 hours ago', honey: 3, isLiked: false, replies: [] },
-    { id: '2', buzzId: '1', authorId: 'emma', author: 'Emma Wilson', content: 'The colors are incredible!', time: '2.5 hours ago', honey: 5, isLiked: true, replies: [] },
-    { id: '3', buzzId: '2', authorId: 'john', author: 'John Smith', content: 'This is amazing work! 🎨', time: '5 hours ago', honey: 8, isLiked: false, replies: [] },
-    { id: '4', buzzId: '4', authorId: 'lisa', author: 'Lisa Brown', content: 'I need to hike there!', time: '20 hours ago', honey: 12, isLiked: true, replies: [] },
-  ]);
+  const [chirps, setChirps] = useState<any[]>([]);
 
   const handleFollow = () => {
     if (user.isFollowing) {
@@ -105,7 +103,7 @@ const UserProfileScreen = () => {
   };
 
   const handleMessage = () => {
-    navigation.navigate('PrivateBuzz', { userId: 'user123' }); // Navigate to chat with this user
+    navigation.navigate('PrivateBuzz', { userId: user.id }); // Navigate to chat with this user
   };
 
   const handleBlock = () => {
