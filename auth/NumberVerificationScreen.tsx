@@ -6,8 +6,7 @@ import { useNavigation, NavigationProp, useRoute, RouteProp } from '@react-navig
 import { StackParamList } from '../types/navigation';
 import { useFonts } from 'expo-font';
 import { Quicksand_400Regular, Quicksand_600SemiBold, Quicksand_700Bold } from '@expo-google-fonts/quicksand';
-import { PhoneAuthProvider, signInWithCredential } from 'firebase/auth';
-import { FirebaseRecaptchaVerifierModal } from 'expo-firebase-recaptcha';
+import { PhoneAuthProvider, signInWithCredential, RecaptchaVerifier } from 'firebase/auth';
 import { auth } from '../firebase';
 import { firebaseConfig } from '../firebase';
 import { useAuth } from '../contexts/AuthContext';
@@ -36,8 +35,8 @@ const NumberVerificationScreen = () => {
   const [toastMessage, setToastMessage] = useState('');
   const toastAnimation = useRef(new Animated.Value(-100)).current;
 
-  // Recaptcha modal ref
-  const recaptchaVerifier = useRef<any>(null);
+  // Recaptcha verifier instance
+  const recaptchaVerifier = useRef<RecaptchaVerifier | null>(null);
 
   const [fontsLoaded] = useFonts({
     Quicksand_400Regular,
@@ -46,6 +45,27 @@ const NumberVerificationScreen = () => {
   });
 
   if (!fontsLoaded) return null;
+
+  // Initialize reCAPTCHA verifier on mount (lazy initialization)
+  if (!recaptchaVerifier.current) {
+    try {
+      recaptchaVerifier.current = new RecaptchaVerifier(auth, 'recaptcha-container', {
+        size: 'invisible',
+        callback: (token) => {
+          console.log('Recaptcha verified:', !!token);
+        },
+        'expired-callback': () => {
+          console.log('Recaptcha expired');
+        },
+        'error-callback': (error) => {
+          console.error('Recaptcha error:', error);
+        },
+      });
+      console.log('RecaptchaVerifier initialized');
+    } catch (error: any) {
+      console.error('RecaptchaVerifier init failed:', error?.message);
+    }
+  }
 
   const showToastMessage = (message: string) => {
     setToastMessage(message);
@@ -204,12 +224,8 @@ const NumberVerificationScreen = () => {
     <View style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="#fff" />
 
-      {/* Firebase reCAPTCHA modal required for phone auth */}
-      <FirebaseRecaptchaVerifierModal
-        ref={recaptchaVerifier}
-        firebaseConfig={firebaseConfig}
-        attemptInvisibleVerification
-      />
+      {/* reCAPTCHA container for Firebase verification */}
+      <View id="recaptcha-container" style={{ display: 'none' }} />
 
       {showToast && (
         <Animated.View style={[styles.toast, { transform: [{ translateY: toastAnimation }] }]}>
