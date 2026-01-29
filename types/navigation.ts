@@ -18,6 +18,7 @@ export type StackParamList = {
   Settings: undefined;
   BeeHivePro: undefined;
   Readme: undefined;
+  LinkedDevices: undefined;
   UserProfile: { userId: string };
   Register: undefined;
   ForgotPassword: undefined;

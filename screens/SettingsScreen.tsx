@@ -164,12 +164,17 @@ const SettingsScreen = () => {
             <Text style={[styles.menuArrow, { color: colors.textSecondary }]}>›</Text>
           </TouchableOpacity>
           
-          <TouchableOpacity style={[styles.menuItem, { borderBottomColor: colors.border }]} onPress={() => navigation.navigate('Readme' as never)}>
-            <Text style={[styles.menuItemText, { color: colors.text }]}>About BuzzChat</Text>
-            <Text style={[styles.menuArrow, { color: colors.textSecondary }]}>›</Text>
-          </TouchableOpacity>
-          
-          <TouchableOpacity style={[styles.menuItem, { borderBottomColor: colors.border }]} onPress={() => setShowPrivacyModal(true)}>
+           <TouchableOpacity style={[styles.menuItem, { borderBottomColor: colors.border }]} onPress={() => navigation.navigate('Readme' as never)}>
+             <Text style={[styles.menuItemText, { color: colors.text }]}>About BuzzChat</Text>
+             <Text style={[styles.menuArrow, { color: colors.textSecondary }]}>›</Text>
+           </TouchableOpacity>
+
+           <TouchableOpacity style={[styles.menuItem, { borderBottomColor: colors.border }]} onPress={() => navigation.navigate('LinkedDevices' as never)}>
+             <Text style={[styles.menuItemText, { color: colors.text }]}>Linked Devices</Text>
+             <Text style={[styles.menuArrow, { color: colors.textSecondary }]}>›</Text>
+           </TouchableOpacity>
+
+           <TouchableOpacity style={[styles.menuItem, { borderBottomColor: colors.border }]} onPress={() => setShowPrivacyModal(true)}>
             <Text style={[styles.menuItemText, { color: colors.text }]}>Privacy Settings</Text>
             <Text style={[styles.menuArrow, { color: colors.textSecondary }]}>›</Text>
           </TouchableOpacity>

@@ -16,6 +16,7 @@ import ProfileScreen from './screens/ProfileScreen';
 import SettingsScreen from './screens/SettingsScreen';
 import BeeHiveProScreen from './screens/BeeHiveProScreen';
 import ReadmeScreen from './screens/ReadmeScreen';
+import LinkedDevicesScreen from './screens/LinkedDevicesScreen';
 import UserProfileScreen from './screens/UserProfileScreen';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { TranslationProvider } from './contexts/TranslationContext';
@@ -40,6 +41,7 @@ const AppNavigator = () => {
       <Stack.Screen name="Settings" component={SettingsScreen} />
       <Stack.Screen name="BeeHivePro" component={BeeHiveProScreen} />
       <Stack.Screen name="Readme" component={ReadmeScreen} />
+      <Stack.Screen name="LinkedDevices" component={LinkedDevicesScreen} />
       <Stack.Screen name="UserProfile" component={UserProfileScreen} />
     </Stack.Navigator>
   );
