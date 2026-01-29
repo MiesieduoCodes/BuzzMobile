@@ -106,7 +106,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // Trigger Google sign-in
   const signInWithGoogle = async () => {
     try {
-      await promptGoogleSignIn();
+      const result = await promptGoogleSignIn();
+      console.log('promptGoogleSignIn result:', result);
     } catch (err) {
       console.error('Google login failed', err);
       throw err;
