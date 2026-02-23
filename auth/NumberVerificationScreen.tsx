@@ -6,8 +6,7 @@ import { useNavigation, NavigationProp, useRoute, RouteProp } from '@react-navig
 import { StackParamList } from '../types/navigation';
 import { useFonts } from 'expo-font';
 import { Quicksand_400Regular, Quicksand_600SemiBold, Quicksand_700Bold } from '@expo-google-fonts/quicksand';
-import { PhoneAuthProvider, signInWithCredential } from 'firebase/auth';
-import { FirebaseRecaptchaVerifierModal } from 'expo-firebase-recaptcha';
+import { PhoneAuthProvider, signInWithCredential, RecaptchaVerifier } from 'firebase/auth';
 import { auth } from '../firebase';
 import { firebaseConfig } from '../firebase';
 import { useAuth } from '../contexts/AuthContext';
@@ -18,9 +17,13 @@ type NumberVerificationRouteProp = RouteProp<StackParamList, 'NumberVerification
 const NumberVerificationScreen = () => {
   const navigation = useNavigation<NavigationProp<StackParamList>>();
   const route = useRoute<NumberVerificationRouteProp>();
-  const { phoneNumber } = route.params;
+  const phoneNumber = route.params?.phoneNumber ?? '';
 
   const { setUserFromFirebase } = useAuth();
+
+  // Track mounted state to avoid setting state after unmount
+  const isMounted = useRef(true);
+  useEffect(() => () => { isMounted.current = false; }, []);
 
   const [verificationCode, setVerificationCode] = useState(['', '', '', '', '', '']);
   const inputRefs = useRef<Array<TextInput | null>>([]);
@@ -32,8 +35,8 @@ const NumberVerificationScreen = () => {
   const [toastMessage, setToastMessage] = useState('');
   const toastAnimation = useRef(new Animated.Value(-100)).current;
 
-  // Recaptcha modal ref
-  const recaptchaVerifier = useRef<any>(null);
+  // Recaptcha verifier instance
+  const recaptchaVerifier = useRef<RecaptchaVerifier | null>(null);
 
   const [fontsLoaded] = useFonts({
     Quicksand_400Regular,
@@ -42,6 +45,27 @@ const NumberVerificationScreen = () => {
   });
 
   if (!fontsLoaded) return null;
+
+  // Initialize reCAPTCHA verifier on mount (lazy initialization)
+  if (!recaptchaVerifier.current) {
+    try {
+      recaptchaVerifier.current = new RecaptchaVerifier(auth, 'recaptcha-container', {
+        size: 'invisible',
+        callback: (token) => {
+          console.log('Recaptcha verified:', !!token);
+        },
+        'expired-callback': () => {
+          console.log('Recaptcha expired');
+        },
+        'error-callback': (error) => {
+          console.error('Recaptcha error:', error);
+        },
+      });
+      console.log('RecaptchaVerifier initialized');
+    } catch (error: any) {
+      console.error('RecaptchaVerifier init failed:', error?.message);
+    }
+  }
 
   const showToastMessage = (message: string) => {
     setToastMessage(message);
@@ -52,22 +76,51 @@ const NumberVerificationScreen = () => {
     }, 3000);
   };
 
-  // Send initial verification code
+  // Send initial verification code — retry until recaptcha is mounted (limited attempts)
   useEffect(() => {
-    const sendCode = async () => {
-      if (!phoneNumber || !recaptchaVerifier.current) return;
+    let attempts = 0;
+    let retryTimer: NodeJS.Timeout | null = null;
+
+    const sendCodeOnce = async () => {
+      console.log('Attempting to send verification code', { phoneNumber, recaptchaReady: !!recaptchaVerifier.current });
+      if (!phoneNumber) {
+        console.error('NumberVerificationScreen: phoneNumber missing, navigating back');
+        showToastMessage('Phone number missing. Please re-enter.');
+        navigation.goBack();
+        return;
+      }
+
+      if (!recaptchaVerifier.current) {
+        // Retry with incremental delay up to 10 attempts
+        if (attempts >= 10) {
+          console.error('Recaptcha verifier not available after retries');
+          showToastMessage('Unable to verify device. Try again later.');
+          return;
+        }
+        attempts += 1;
+        const delay = 500 * attempts; // 500ms, 1000ms, 1500ms...
+        retryTimer = setTimeout(() => sendCodeOnce(), delay);
+        return;
+      }
+
       try {
         const provider = new PhoneAuthProvider(auth);
         // Use recaptchaVerifier for React Native Firebase
         const id = await provider.verifyPhoneNumber(phoneNumber, recaptchaVerifier.current);
-        setVerificationId(id);
-        showToastMessage('Verification code sent! Check your messages.');
+        console.log('verifyPhoneNumber returned id:', id);
+        if (isMounted.current) setVerificationId(id);
+        if (isMounted.current) showToastMessage('Verification code sent! Check your messages.');
       } catch (error: any) {
         console.error('Initial verification error:', error);
-        showToastMessage(`Failed to send code: ${error.message}`);
+        if (isMounted.current) showToastMessage(`Failed to send code: ${error?.message ?? error}`);
       }
     };
-    sendCode();
+
+    sendCodeOnce();
+
+    return () => {
+      if (retryTimer) clearTimeout(retryTimer);
+    };
   }, [phoneNumber]);
 
   const handleCodeChange = (text: string, index: number) => {
@@ -85,7 +138,10 @@ const NumberVerificationScreen = () => {
 
   const handleVerify = async () => {
     const code = verificationCode.join('');
-    if (!verificationId) return showToastMessage('Verification ID not found.');
+    if (!verificationId) {
+      console.error('handleVerify: verificationId is missing');
+      return showToastMessage('Verification ID not found. Try resending the code.');
+    }
     if (code.length !== 6) return showToastMessage('Enter all 6 digits.');
 
     setIsVerifying(true);
@@ -94,26 +150,48 @@ const NumberVerificationScreen = () => {
       await signInWithCredential(auth, credential);
 
       // Update context
-      if (auth.currentUser) setUserFromFirebase(auth.currentUser);
+      if (isMounted.current && auth.currentUser) {
+        setUserFromFirebase(auth.currentUser);
+      }
 
-      showToastMessage('Phone number verified!');
-      setTimeout(() => navigation.navigate('Home'), 1000);
+      if (isMounted.current) {
+        showToastMessage('Phone number verified!');
+        setTimeout(() => {
+          if (isMounted.current) navigation.navigate('Home');
+        }, 1000);
+      }
     } catch (error: any) {
       console.error('Verification error:', error);
-      if (error.code === 'auth/invalid-verification-code') {
+      if (error?.code === 'auth/invalid-verification-code') {
         showToastMessage('Invalid code. Check your SMS.');
-      } else if (error.code === 'auth/code-expired') {
+      } else if (error?.code === 'auth/code-expired') {
         showToastMessage('Code expired. Resend a new one.');
       } else {
-        showToastMessage('Verification failed. Try again.');
+        showToastMessage(`Verification failed: ${error?.message ?? 'Try again.'}`);
       }
     } finally {
-      setIsVerifying(false);
+      if (isMounted.current) setIsVerifying(false);
     }
   };
 
   const handleResendCode = async () => {
-    if (isResending || !recaptchaVerifier.current) return;
+    if (isResending) return;
+    if (!phoneNumber) {
+      console.error('handleResendCode: no phone number');
+      return showToastMessage('Phone number missing. Go back and enter it again.');
+    }
+
+    // Wait for recaptcha to be ready (limited retries)
+    let attempts = 0;
+    while (!recaptchaVerifier.current && attempts < 10) {
+      attempts += 1;
+      await new Promise((res) => setTimeout(res, 300 * attempts));
+    }
+
+    if (!recaptchaVerifier.current) {
+      console.error('handleResendCode: recaptcha not ready');
+      return showToastMessage('Cannot resend right now. Try again later.');
+    }
 
     setIsResending(true);
     setResendCountdown(30);
@@ -122,14 +200,14 @@ const NumberVerificationScreen = () => {
       const provider = new PhoneAuthProvider(auth);
       // Use recaptchaVerifier for React Native Firebase
       const id = await provider.verifyPhoneNumber(phoneNumber, recaptchaVerifier.current);
-      setVerificationId(id);
-      showToastMessage('New code sent!');
+      if (isMounted.current) setVerificationId(id);
+      if (isMounted.current) showToastMessage('New code sent!');
 
       const interval = setInterval(() => {
         setResendCountdown((prev) => {
           if (prev <= 1) {
             clearInterval(interval);
-            setIsResending(false);
+            if (isMounted.current) setIsResending(false);
             return 0;
           }
           return prev - 1;
@@ -137,14 +215,17 @@ const NumberVerificationScreen = () => {
       }, 1000);
     } catch (error: any) {
       console.error('Resend error:', error);
-      showToastMessage('Failed to resend code. Try again.');
-      setIsResending(false);
+      if (isMounted.current) showToastMessage('Failed to resend code. Try again.');
+      if (isMounted.current) setIsResending(false);
     }
   };
 
   return (
     <View style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="#fff" />
+
+      {/* reCAPTCHA container for Firebase verification */}
+      <View id="recaptcha-container" style={{ display: 'none' }} />
 
       {showToast && (
         <Animated.View style={[styles.toast, { transform: [{ translateY: toastAnimation }] }]}>
